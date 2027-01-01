@@ -335,6 +335,7 @@ Lock the smallest thing that solves the problem. Locking a toolset stops its too
 | The list is empty | Choose *Go*. If it stays empty, you may not maintain any entry, see [Authorizations](#authorizations) |
 | Buttons without a text, or old labels, after an update of the app | The browser still has the old description of the app in its cache. Clear the cache or open the app in a private window |
 | The list of locks still asks you to set filters after *Go* | There are no locks that you may see |
+| Saving fails after you deleted a field of a tool | The app still has the old version of the tool. Choose *Refresh* in the message and save again, the deletion is kept |
 | *Delete* is not available | The status is not Draft. Or a toolset still has tools or is assigned to an access point, or a tool is assigned to a process |
 | `No mandatory filter configured.` | Give at least one field the role *Mandatory filter* |
 | `... needs an access control and authorizationCheck #MANDATORY.` | Change the CDS view, then release the tool again |
