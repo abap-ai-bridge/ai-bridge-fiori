@@ -6,6 +6,7 @@ define root view entity ZR_AIB_ToolTP
   composition [0..*] of ZR_AIB_ToolFieldTP as _Field
   association [0..1] to ZR_AIB_ToolsetTP   as _Toolset on $projection.Toolset = _Toolset.Toolset
   association [0..1] to ZI_AIB_StatusVH    as _Status  on $projection.Status = _Status.Status
+  association [0..1] to ZI_AIB_ToolKind    as _Kind    on $projection.ClassName = _Kind.ClassName
 {
   key tool_name             as ToolName,
       toolset               as Toolset,
@@ -28,5 +29,6 @@ define root view entity ZR_AIB_ToolTP
       cast( confirmed_at as abp_lastchange_tstmpl preserving type ) as ConfirmedAt,
       _Field,
       _Toolset,
-      _Status
+      _Status,
+      _Kind
 }

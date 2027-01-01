@@ -10,7 +10,13 @@ define root view entity ZC_AIB_ToolTP
   key ToolName,
       @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_ToolsetVH', element: 'Toolset' } }]
       Toolset,
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_ToolKind', element: 'ClassName' } }]
+      @ObjectModel.text.element: ['ToolKind']
       ClassName,
+      _Kind.ToolKind as ToolKind,
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_ToolSourceVH', element: 'SourceName' },
+                                           additionalBinding: [{ localElement: 'ClassName', element: 'ClassName',
+                                                                 usage: #FILTER }] }]
       SourceView,
       @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_StatusVH', element: 'Status' } }]
       @ObjectModel.text.element: ['StatusName']

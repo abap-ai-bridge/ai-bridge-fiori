@@ -11,11 +11,8 @@ msgstr "Felder des Views hinzufügen"
 msgid "Back to Draft"
 msgstr "Zurück zu Entwurf"
 
-msgid "CDS View or Tool Key"
-msgstr "CDS-View oder Tool-Schlüssel"
-
-msgid "CDS view, or the key of the tool in its handler class"
-msgstr "CDS-View oder Schlüssel des Tools in seiner Handler-Klasse"
+msgid "CDS view or entity. Own code: X stands for local class LCL_X"
+msgstr "CDS-View oder Entity. Eigener Code: X steht für Klasse LCL_X"
 
 msgid "Changed By"
 msgstr "Geändert von"
@@ -47,17 +44,23 @@ msgstr "Beschreibung für die KI"
 msgid "Fields"
 msgstr "Felder"
 
-msgid "Handler Class"
-msgstr "Handler-Klasse"
+msgid "For custom entities: checks authorizations and only reads"
+msgstr "Für Custom Entities: prüft Berechtigungen und liest nur"
+
+msgid "For own code enter the name of your handler class"
+msgstr "Für eigenen Code den Namen deiner Handler-Klasse eingeben"
+
+msgid "Kind"
+msgstr "Art"
 
 msgid "Maximum Rows"
 msgstr "Max. Zeilen"
 
-msgid "For custom entities: checks authorizations and only reads"
-msgstr "Für Custom Entities: prüft Berechtigungen und liest nur"
-
 msgid "Release"
 msgstr "Freigeben"
+
+msgid "Source"
+msgstr "Quelle"
 
 msgid "Status"
 msgstr "Status"
@@ -76,6 +79,3 @@ msgstr "Toolset"
 
 msgid "Withdraw"
 msgstr "Zurückziehen"
-
-msgid "ZCL_AIB_TOOL_VIEW: CDS view, ZCL_AIB_TOOL_QUERY: custom entity"
-msgstr "ZCL_AIB_TOOL_VIEW: CDS-View, ZCL_AIB_TOOL_QUERY: Custom Entity"

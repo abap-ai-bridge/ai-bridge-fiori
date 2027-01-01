@@ -64,8 +64,8 @@ The view needs an access control (DCL) and `@AccessControl.authorizationCheck: #
    | Tool | name for the AI, only a to z, 0 to 9 and `_`, cannot be changed later |
    | Toolset | decides who may maintain the tool, and which servers offer it |
    | Description for the AI | the AI chooses the tool by this text, so say what it finds and what it returns |
-   | CDS View or Tool Key | name of the CDS view |
-   | Handler Class | keep `ZCL_AIB_TOOL_VIEW` for a CDS view |
+   | Kind | keep *CDS View* for a CDS view |
+   | Source | name of the CDS view. The value help lists the views, you can also type a name |
    | Maximum Rows | limit for one call, 50 is the default |
 
 3. Choose *Add Fields of the View*. The app adds all fields that are not in the list yet.
@@ -88,7 +88,17 @@ The finished demo tool looks like this:
 
 ![Tool demo_order_search with its header and seven fields](images/tool-detail.png)
 
-A tool with its own code has its class in *Handler Class* and its key in *CDS View or Tool Key*. It has no fields. See [Tools with their own code](https://github.com/abap-ai-bridge/ai-bridge-base#tools-with-their-own-code).
+*Kind* decides what *Source* means and what its value help lists. So choose the kind first:
+
+| Kind | Handler class behind it | Source |
+| --- | --- | --- |
+| CDS View | `ZCL_AIB_TOOL_VIEW` | name of the CDS view |
+| Custom Entity | `ZCL_AIB_TOOL_QUERY` | name of the [custom entity](#create-a-tool-on-a-custom-entity) |
+| Own Code | your own class. If it has no tool yet, type its name into *Kind* | key of the tool: `INVOICE_CHECK` stands for the local class `lcl_invoice_check` in your class |
+
+The value help shows at most 1000 entries, so search for a part of the name. Without [ai-bridge-fiori-onprem](https://github.com/abap-ai-bridge/ai-bridge-fiori-onprem) it only finds objects in software components for ABAP Cloud, and for own code only keys that a tool uses already. You can always type a name.
+
+A tool with its own code has no fields. See [Tools with their own code](https://github.com/abap-ai-bridge/ai-bridge-base#tools-with-their-own-code).
 
 ## Create a tool on a custom entity
 
@@ -96,7 +106,7 @@ A custom entity has no data of its own: an ABAP class, the query class, delivers
 
 The fastest way is [Create from Service](#create-tools-from-a-service-definition). By hand it works like a tool on a view, with these differences:
 
-1. Enter the custom entity in *CDS View or Tool Key* and `ZCL_AIB_TOOL_QUERY` in *Handler Class*, then save once.
+1. Choose the kind *Custom Entity*, enter the custom entity in *Source* and save once.
 2. Look at the query class in ADT, its name is in the annotation `@ObjectModel.query.implementedBy` of the entity. Check both:
    - It checks the authorizations of the user, with `AUTHORITY-CHECK` or by reading views with an access control.
    - It only reads: no `INSERT`, `UPDATE`, `MODIFY`, `DELETE`, no `COMMIT`, no call that changes something.
@@ -161,7 +171,7 @@ What the app fills in:
 
 So an order tool finds one order, and an item tool finds all items of an order. For a search by other fields, change the roles. Numbers and UUIDs cannot be filters: a tool without another key field gets no mandatory filter, and you choose one before the release.
 
-**Cannot be released, no access control with #MANDATORY:** many views for apps have `#CHECK` or `#NOT_REQUIRED`. The app creates the draft anyway and says so in this dialog, later the draft itself does not show it. *Release* refuses it, because such a view may show all rows to everybody. Create your own view on top of it with the same field names, an access control and `#MANDATORY`, and enter it in the tool as *CDS View or Tool Key*. Then release the tool. This also affects the value helps of a service: delete these drafts, or create the tools one by one with *Only This Entity*.
+**Cannot be released, no access control with #MANDATORY:** many views for apps have `#CHECK` or `#NOT_REQUIRED`. The app creates the draft anyway and says so in this dialog, later the draft itself does not show it. *Release* refuses it, because such a view may show all rows to everybody. Create your own view on top of it with the same field names, an access control and `#MANDATORY`, and enter it in the tool as *Source*. Then release the tool. This also affects the value helps of a service: delete these drafts, or create the tools one by one with *Only This Entity*.
 
 **Cannot be released, confirm the query class ... first:** the entity is a custom entity. See [Create a tool on a custom entity](#create-a-tool-on-a-custom-entity), from step 2 on.
 
@@ -286,13 +296,14 @@ Lock the smallest thing that solves the problem. Locking a toolset stops its too
 | `Not saved: you have no open customizing request "AI Bridge..." ...` | Run `ZCL_AIB_NEW_REQUEST` with F9 in ADT, then save again |
 | `... was not recorded: ...` | The transport system refused the entry, the text says why. Nothing was saved |
 | The list is empty | Choose *Go*. If it stays empty, you may not maintain any entry, see [Authorizations](#authorizations) |
+| Buttons without a text, or old labels, after an update of the app | The browser still has the old description of the app in its cache. Clear the cache or open the app in a private window |
 | The list of locks still asks you to set filters after *Go* | There are no locks that you may see |
 | *Delete* is not available | The status is not Draft. Or a toolset still has tools or is assigned to an access point, or a tool is assigned to a process |
 | `No mandatory filter configured.` | Give at least one field the role *Mandatory filter* |
 | `... needs an access control and authorizationCheck #MANDATORY.` | Change the CDS view, then release the tool again |
 | `Confirm the query class of ... first.` | The tool reads a custom entity, see [Create a tool on a custom entity](#create-a-tool-on-a-custom-entity). Appears again if the entity got another class |
 | `No query class found for ...` | It is no custom entity, or the app does not see it: for objects outside of ABAP Cloud you need [ai-bridge-fiori-onprem](https://github.com/abap-ai-bridge/ai-bridge-fiori-onprem) |
-| *Confirm Query Class* is not available | *Handler Class* is not `ZCL_AIB_TOOL_QUERY`, or it is not saved yet |
+| *Confirm Query Class* is not available | the kind is not *Custom Entity*, or it is not saved yet |
 | `A server gets its tools through toolsets, not one by one.` | Delete the rows under *Tools (Process)* |
 | `A process gets single tools, not toolsets.` | Delete the rows under *Toolsets (Server)* |
 | `You may not maintain toolset ...` | You need `ZAIB_TOOL` with activity 02 for this toolset, also to assign it |
