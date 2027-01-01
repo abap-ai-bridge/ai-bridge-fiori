@@ -8,8 +8,8 @@ msgstr ""
 msgid "AI Bridge: Confirmation of a Query Class"
 msgstr "AI Bridge: Bestätigung einer Query-Klasse"
 
-msgid "Class behind the custom entity, annotation ObjectModel.query.implementedBy"
-msgstr "Klasse hinter der Custom Entity, Annotation ObjectModel.query.implementedBy"
+msgid "Annotation ObjectModel.query.implementedBy of the custom entity"
+msgstr "Annotation ObjectModel.query.implementedBy der Custom Entity"
 
 msgid "It Checks Authorizations"
 msgstr "Sie prüft Berechtigungen"

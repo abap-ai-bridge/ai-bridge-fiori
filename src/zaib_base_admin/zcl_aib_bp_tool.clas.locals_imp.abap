@@ -179,7 +179,7 @@ CLASS lhc_tool IMPLEMENTATION.
     READ ENTITIES OF zr_aib_tooltp IN LOCAL MODE
       ENTITY tool FIELDS ( sourceview ) WITH CORRESPONDING #( keys ) RESULT DATA(tools).
     LOOP AT tools INTO DATA(tool).
-      DATA(input) = CORRESPONDING za_aib_queryclass( keys[ KEY id %tky = tool-%tky ]-%param ).
+      DATA(input) = CORRESPONDING za_aib_queryclass( keys[ %tky = tool-%tky ]-%param ).
       DATA(problem) = why_not_confirmed( input = input source = tool-sourceview ).
       IF problem IS NOT INITIAL.
         APPEND VALUE #( %tky = tool-%tky ) TO failed-tool.

@@ -3,7 +3,7 @@ define root abstract entity ZA_AIB_QueryClass
 {
   // Typed in, so that nobody confirms a class without knowing its name
   @EndUserText.label: 'Query Class'
-  @EndUserText.quickInfo: 'Class behind the custom entity, annotation ObjectModel.query.implementedBy'
+  @EndUserText.quickInfo: 'Annotation ObjectModel.query.implementedBy of the custom entity'
   QueryClass           : abap.char( 30 );
   @EndUserText.label: 'It Checks Authorizations'
   @EndUserText.quickInfo: 'The user only gets data that they may see'

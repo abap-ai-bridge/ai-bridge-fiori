@@ -1,3 +1,7 @@
+"! SAP's exception classes for query classes are abstract
+CLASS ltx_query DEFINITION INHERITING FROM cx_rap_query_provider FINAL FOR TESTING.
+ENDCLASS.
+
 "! Query class of a test: answers with the rows that the test gives it and remembers the request.
 CLASS ltd_query DEFINITION FOR TESTING FINAL.
   PUBLIC SECTION.
@@ -15,7 +19,7 @@ ENDCLASS.
 CLASS ltd_query IMPLEMENTATION.
   METHOD if_rap_query_provider~select.
     IF raises_error = abap_true.
-      RAISE EXCEPTION TYPE cx_rap_query_prov_not_impl.
+      RAISE EXCEPTION TYPE ltx_query.
     ENDIF.
     DATA(filter) = io_request->get_filter( ).
     IF reads_tree = abap_true.
@@ -154,7 +158,7 @@ CLASS ltcl_query IMPLEMENTATION.
   METHOD passes_error_text.
     query->raises_error = abap_true.
     cl_abap_unit_assert=>assert_char_cp( act = answer( `{"toolset":"SALES"}` )
-                                         exp = |*{ NEW cx_rap_query_prov_not_impl( )->get_text( ) }*| ).
+                                         exp = |*{ NEW ltx_query( )->get_text( ) }*| ).
   ENDMETHOD.
   METHOD needs_confirmation.
     UPDATE zaib_tool SET query_class = ' ' WHERE tool_name = 'test_query'.

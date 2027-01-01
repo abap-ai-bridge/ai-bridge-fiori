@@ -46,7 +46,7 @@ annotate entity ZC_AIB_ToolTP with
   SourceView;
 
   @EndUserText.label: 'Handler Class'
-  @EndUserText.quickInfo: 'ZCL_AIB_TOOL_VIEW reads a CDS view, ZCL_AIB_TOOL_QUERY a custom entity'
+  @EndUserText.quickInfo: 'ZCL_AIB_TOOL_VIEW: CDS view, ZCL_AIB_TOOL_QUERY: custom entity'
   @UI: { identification: [ { position: 50 } ] }
   ClassName;
 
@@ -71,7 +71,7 @@ annotate entity ZC_AIB_ToolTP with
   LastChangedAt;
 
   @EndUserText.label: 'Confirmed Query Class'
-  @EndUserText.quickInfo: 'Only for custom entities: this class checks authorizations and only reads'
+  @EndUserText.quickInfo: 'For custom entities: checks authorizations and only reads'
   @UI: { identification: [ { position: 100 } ] }
   QueryClass;
 
