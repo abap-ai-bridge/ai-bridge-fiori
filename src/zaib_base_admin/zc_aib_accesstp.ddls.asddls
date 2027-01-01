@@ -24,6 +24,14 @@ define root view entity ZC_AIB_AccessTP
       @Search.defaultSearchElement: true
       Description,
       Instructions,
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_LogLevelVH', element: 'LogLevel' } }]
+      @ObjectModel.text.element: ['LogSapName']
+      LogSap,
+      _LogSap.LogLevelName as LogSapName,
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_LogLevelVH', element: 'LogLevel' } }]
+      @ObjectModel.text.element: ['LogEdgeName']
+      LogEdge,
+      _LogEdge.LogLevelName as LogEdgeName,
       LastChangedBy,
       LastChangedAt,
       LocalLastChangedAt,

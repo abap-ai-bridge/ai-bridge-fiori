@@ -32,8 +32,14 @@ msgstr "Als veraltet kennzeichnen"
 msgid "Description"
 msgstr "Beschreibung"
 
+msgid "Empty: the toolset decides. An access point wins over its toolsets"
+msgstr "Leer: Das Toolset entscheidet. Ein Zugangspunkt geht seinen Toolsets vor"
+
 msgid "For a server this is the last part of its address"
 msgstr "Bei einem Server ist dies der letzte Teil seiner Adresse"
+
+msgid "For an MCP server in front of SAP. Without one it has no effect"
+msgstr "Für einen MCP-Server vor dem SAP. Ohne ihn hat es keine Wirkung"
 
 msgid "Instructions for the AI"
 msgstr "Anweisungen für die KI"
@@ -43,6 +49,12 @@ msgstr "Art"
 
 msgid "Language of the Texts"
 msgstr "Sprache der Texte"
+
+msgid "Log at the Edge"
+msgstr "Protokoll Edge"
+
+msgid "Log in SAP"
+msgstr "Protokoll SAP"
 
 msgid "Offers Writing Tools"
 msgstr "Schreibende Tools"

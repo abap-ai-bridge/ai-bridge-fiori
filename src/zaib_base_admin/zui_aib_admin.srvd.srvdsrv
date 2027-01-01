@@ -12,6 +12,7 @@ define service ZUI_AIB_ADMIN {
   expose ZI_AIB_FieldRoleVH  as FieldRoleHelp;
   expose ZI_AIB_FilterKindVH as FilterKindHelp;
   expose ZI_AIB_AccessKindVH as AccessKindHelp;
+  expose ZI_AIB_LogLevelVH   as LogLevelHelp;
   expose ZI_AIB_ToolVH       as ToolHelp;
   expose ZI_AIB_ToolKind      as ToolKindHelp;
   expose ZI_AIB_ToolSourceVH as ToolSourceHelp;

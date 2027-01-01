@@ -166,7 +166,9 @@ CLASS lhc_access IMPLEMENTATION.
                                      kind          = access-kind
                                      description   = access-description
                                      calls_per_min = access-callspermin
-                                     may_write     = access-maywrite )
+                                     may_write     = access-maywrite
+                                     log_sap       = access-logsap
+                                     log_edge      = access-logedge )
                  toolsets = VALUE #( FOR toolset IN toolsets
                                      WHERE ( accessid = access-accessid AND %is_draft = access-%is_draft )
                                      ( toolset-toolset ) )
@@ -190,6 +192,7 @@ CLASS lhc_access IMPLEMENTATION.
     IF access-calls_per_min < 0.
       RAISE EXCEPTION NEW zcx_aib_tool( message = `Calls per minute must not be negative.` ).
     ENDIF.
+    zcl_aib_audit=>check_levels( log_sap = access-log_sap log_edge = access-log_edge ).
     CASE access-kind.
       WHEN zif_aib_catalog=>kind-server.
         IF tools IS NOT INITIAL.

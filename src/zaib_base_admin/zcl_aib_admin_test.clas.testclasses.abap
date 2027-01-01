@@ -546,6 +546,10 @@ CLASS ltcl_toolset DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FIN
     METHODS creates_and_releases FOR TESTING.
     METHODS lower_case_is_rejected FOR TESTING.
     METHODS used_toolset_is_not_deleted FOR TESTING.
+    METHODS save_log_level
+      IMPORTING log_sap       TYPE zaib_toolset-log_sap
+      RETURNING VALUE(result) TYPE abap_bool.
+    METHODS saves_log_level FOR TESTING.
 ENDCLASS.
 CLASS ltcl_toolset IMPLEMENTATION.
   METHOD class_setup.
@@ -583,6 +587,21 @@ CLASS ltcl_toolset IMPLEMENTATION.
   ENDMETHOD.
   METHOD lower_case_is_rejected.
     cl_abap_unit_assert=>assert_false( create( 'Test' ) ).
+  ENDMETHOD.
+  METHOD save_log_level.
+    MODIFY ENTITIES OF zr_aib_toolsettp
+      ENTITY toolset UPDATE FIELDS ( logsap logedge )
+      WITH VALUE #( ( toolset = 'TEST' logsap = log_sap logedge = 'F' ) ).
+    COMMIT ENTITIES RESPONSE OF zr_aib_toolsettp FAILED DATA(failed).
+    result = xsdbool( failed-toolset IS INITIAL ).
+  ENDMETHOD.
+  METHOD saves_log_level.
+    cl_abap_unit_assert=>assert_true( create( 'TEST' ) ).
+    cl_abap_unit_assert=>assert_true( save_log_level( zif_aib_catalog=>log_level-short ) ).
+    SELECT SINGLE FROM zaib_toolset FIELDS log_sap, log_edge WHERE toolset = 'TEST' INTO @DATA(saved).
+    cl_abap_unit_assert=>assert_equals( act = saved-log_sap exp = 'S' ).
+    cl_abap_unit_assert=>assert_equals( act = saved-log_edge exp = 'F' ).
+    cl_abap_unit_assert=>assert_false( save_log_level( 'X' ) ).
   ENDMETHOD.
   METHOD used_toolset_is_not_deleted.
     INSERT zaib_toolset FROM @( VALUE #( toolset = 'TEST' status = 'D' description = 'Test' ) ).
@@ -634,6 +653,10 @@ CLASS ltcl_access DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINA
     METHODS process_without_toolsets FOR TESTING.
     METHODS process_does_not_write FOR TESTING.
     METHODS kind_stays FOR TESTING.
+    METHODS set_log_level
+      IMPORTING log_sap TYPE zaib_access-log_sap.
+    METHODS log_level_reaches_catalog FOR TESTING.
+    METHODS unknown_log_level FOR TESTING.
     METHODS released_is_not_deleted FOR TESTING.
     METHODS deletes_draft_with_toolsets FOR TESTING.
 ENDCLASS.
@@ -755,6 +778,30 @@ CLASS ltcl_access IMPLEMENTATION.
   METHOD process_does_not_write.
     create( kind = 'P' may_write = abap_true ).
     cl_abap_unit_assert=>assert_char_cp( act = commit( ) exp = `*only reads*` ).
+  ENDMETHOD.
+  METHOD set_log_level.
+    MODIFY ENTITIES OF zr_aib_accesstp
+      ENTITY access UPDATE FIELDS ( logsap ) WITH VALUE #( ( accessid = 'TEST' logsap = log_sap ) )
+      FAILED DATA(failed).
+    cl_abap_unit_assert=>assert_initial( failed-access ).
+  ENDMETHOD.
+  METHOD log_level_reaches_catalog.
+    DATA catalog TYPE REF TO zif_aib_catalog.
+    catalog = NEW zcl_aib_catalog( ).
+    create( ).
+    add_toolset( ).
+    cl_abap_unit_assert=>assert_initial( commit( ) ).
+    cl_abap_unit_assert=>assert_equals( act = catalog->read_one( access_id = 'TEST' tool = `test_orders` )-log_sap
+                                        exp = zif_aib_catalog=>log_level-full ).
+    set_log_level( zif_aib_catalog=>log_level-none ).
+    cl_abap_unit_assert=>assert_initial( commit( ) ).
+    cl_abap_unit_assert=>assert_equals( act = catalog->read_one( access_id = 'TEST' tool = `test_orders` )-log_sap
+                                        exp = zif_aib_catalog=>log_level-none ).
+  ENDMETHOD.
+  METHOD unknown_log_level.
+    create( ).
+    set_log_level( 'X' ).
+    cl_abap_unit_assert=>assert_char_cp( act = commit( ) exp = `*log must be*` ).
   ENDMETHOD.
   METHOD kind_stays.
     create( ).
