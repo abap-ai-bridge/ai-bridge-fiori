@@ -1,0 +1,5 @@
+"! Behavior of ZR_AIB_ToolTP
+CLASS zcl_aib_bp_tool DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_aib_tooltp.
+ENDCLASS.
+CLASS zcl_aib_bp_tool IMPLEMENTATION.
+ENDCLASS.

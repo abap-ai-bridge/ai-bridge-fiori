@@ -1,0 +1,28 @@
+managed implementation in class zcl_aib_bp_lock unique;
+strict ( 2 );
+
+// No draft: a lock must work at once
+define behavior for ZR_AIB_LockTP alias ObjectLock
+persistent table zaib_lock
+lock master
+authorization master ( global, instance )
+etag master LockedAt
+{
+  internal create;
+  internal delete;
+
+  field ( readonly : update ) ObjectKind, ObjectName;
+  field ( readonly ) ObjectNameUpper, LockedBy, LockedAt;
+
+  static action setLock parameter ZA_AIB_Lock result [1] $self;
+  action removeLock;
+
+  mapping for zaib_lock
+    {
+      ObjectKind = object_kind;
+      ObjectName = object_name;
+      Reason     = reason;
+      LockedBy   = locked_by;
+      LockedAt   = locked_at;
+    }
+}

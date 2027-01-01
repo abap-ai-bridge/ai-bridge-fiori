@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Maintain Process Settings'
+@MappingRole: true
+define role ZC_AIB_PROCESSTP {
+  grant select on ZC_AIB_ProcessTP
+    where inheriting conditions from entity ZR_AIB_ProcessTP;
+}

@@ -1,0 +1,76 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Tool',
+                     typeNamePlural: 'Tools',
+                     title: { type: #STANDARD, value: 'ToolName' },
+                     description: { type: #STANDARD, value: 'Description' } },
+       presentationVariant: [ { sortOrder: [ { by: 'ToolName', direction: #ASC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_ToolTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Tool', position: 10 },
+               { id: 'Fields', purpose: #STANDARD, type: #PRESENTATIONVARIANT_REFERENCE, label: 'Fields', position: 20,
+                 targetElement: '_Field', targetQualifier: 'ByPosition' } ]
+  @EndUserText.label: 'Tool'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH },
+                   { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                   { type: #FOR_ACTION, dataAction: 'deprecate', label: 'Deprecate' },
+                   { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
+                   { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
+         identification: [ { position: 10 },
+                         { type: #FOR_ACTION, dataAction: 'addViewFields', label: 'Add Fields of the View' },
+                         { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                         { type: #FOR_ACTION, dataAction: 'deprecate', label: 'Deprecate' },
+                         { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
+                         { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
+         selectionField: [ { position: 10 } ] }
+  ToolName;
+
+  @EndUserText.label: 'Toolset'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ],
+         selectionField: [ { position: 20 } ] }
+  Toolset;
+
+  @EndUserText.label: 'Description for the AI'
+  @EndUserText.quickInfo: 'The AI chooses the tool by this text'
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ],
+         multiLineText: true }
+  Description;
+
+  @EndUserText.label: 'CDS View or Tool Key'
+  @EndUserText.quickInfo: 'CDS view, or the key of the tool in its handler class'
+  @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
+         identification: [ { position: 40 } ] }
+  SourceView;
+
+  @EndUserText.label: 'Handler Class'
+  @EndUserText.quickInfo: 'ZCL_AIB_TOOL_VIEW reads a CDS view'
+  @UI: { identification: [ { position: 50 } ] }
+  ClassName;
+
+  @EndUserText.label: 'Maximum Rows'
+  @UI: { identification: [ { position: 60 } ] }
+  MaxRows;
+
+  @EndUserText.label: 'Status'
+  @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
+         identification: [ { position: 70 } ],
+         selectionField: [ { position: 30 } ],
+         textArrangement: #TEXT_ONLY }
+  Status;
+
+  @EndUserText.label: 'Changed By'
+  @UI: { identification: [ { position: 80 } ] }
+  LastChangedBy;
+
+  @EndUserText.label: 'Changed On'
+  @UI: { lineItem: [ { position: 60, importance: #HIGH } ],
+         identification: [ { position: 90 } ] }
+  LastChangedAt;
+
+  @UI.hidden: true
+  StatusName;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

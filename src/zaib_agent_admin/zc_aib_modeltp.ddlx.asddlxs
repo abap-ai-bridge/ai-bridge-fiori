@@ -1,0 +1,55 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Model',
+                     typeNamePlural: 'Models',
+                     title: { type: #STANDARD, value: 'ModelAlias' },
+                     description: { type: #STANDARD, value: 'Description' } },
+       presentationVariant: [ { sortOrder: [ { by: 'ModelAlias', direction: #ASC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_ModelTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Model', position: 10 } ]
+  @EndUserText.label: 'Model'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH } ],
+         identification: [ { position: 10 } ],
+         selectionField: [ { position: 10 } ] }
+  ModelAlias;
+
+  @EndUserText.label: 'Description'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ] }
+  Description;
+
+  @EndUserText.label: 'Connection'
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ],
+         selectionField: [ { position: 20 } ] }
+  ConnectionId;
+
+  @EndUserText.label: 'Model ID of the Provider'
+  @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
+         identification: [ { position: 40 } ] }
+  ModelId;
+
+  @EndUserText.label: 'Maximum Output Tokens'
+  @EndUserText.quickInfo: '0 means the default of the format'
+  @UI: { lineItem: [ { position: 50, importance: #HIGH, cssDefault.width: '12em' } ],
+         identification: [ { position: 50 } ] }
+  MaxOutput;
+
+  @EndUserText.label: 'Effort'
+  @EndUserText.quickInfo: 'Passed on to the provider, for example low, medium or high'
+  @UI: { lineItem: [ { position: 60, importance: #HIGH } ],
+         identification: [ { position: 60 } ] }
+  Effort;
+
+  @EndUserText.label: 'Changed By'
+  @UI: { identification: [ { position: 100 } ] }
+  LastChangedBy;
+
+  @EndUserText.label: 'Changed On'
+  @UI: { lineItem: [ { position: 110, importance: #HIGH } ],
+         identification: [ { position: 110 } ] }
+  LastChangedAt;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

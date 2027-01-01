@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Connection'
+@MappingRole: true
+define role ZR_AIB_CONNECTIONTP {
+  grant select on ZR_AIB_ConnectionTP
+    where ( ConnectionId ) = aspect pfcg_auth( ZAIB_CONN, ZAIB_CNAM, ACTVT = '02' );
+}

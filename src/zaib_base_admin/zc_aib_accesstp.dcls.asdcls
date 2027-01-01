@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Maintain Access Point'
+@MappingRole: true
+define role ZC_AIB_ACCESSTP {
+  grant select on ZC_AIB_AccessTP
+    where inheriting conditions from entity ZR_AIB_AccessTP;
+}

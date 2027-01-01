@@ -1,0 +1,55 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Toolset',
+                     typeNamePlural: 'Toolsets',
+                     title: { type: #STANDARD, value: 'Toolset' },
+                     description: { type: #STANDARD, value: 'Description' } },
+       presentationVariant: [ { sortOrder: [ { by: 'Toolset', direction: #ASC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_ToolsetTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Toolset', position: 10 } ]
+  @EndUserText.label: 'Toolset'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH },
+                   { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                   { type: #FOR_ACTION, dataAction: 'deprecate', label: 'Deprecate' },
+                   { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
+                   { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
+         identification: [ { position: 10 },
+                         { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                         { type: #FOR_ACTION, dataAction: 'deprecate', label: 'Deprecate' },
+                         { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
+                         { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
+         selectionField: [ { position: 10 } ] }
+  Toolset;
+
+  @EndUserText.label: 'Description'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ] }
+  Description;
+
+  @EndUserText.label: 'Responsible'
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ] }
+  Responsible;
+
+  @EndUserText.label: 'Status'
+  @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
+         identification: [ { position: 40 } ],
+         selectionField: [ { position: 20 } ],
+         textArrangement: #TEXT_ONLY }
+  Status;
+
+  @EndUserText.label: 'Changed By'
+  @UI: { identification: [ { position: 50 } ] }
+  LastChangedBy;
+
+  @EndUserText.label: 'Changed On'
+  @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
+         identification: [ { position: 60 } ] }
+  LastChangedAt;
+
+  @UI.hidden: true
+  StatusName;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Access Point'
+@MappingRole: true
+define role ZR_AIB_ACCESSTP {
+  grant select on ZR_AIB_AccessTP
+    where ( AccessId ) = aspect pfcg_auth( ZAIB_ACC, ZAIB_ANAM, ACTVT = '02' );
+}

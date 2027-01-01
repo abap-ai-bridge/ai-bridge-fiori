@@ -1,0 +1,33 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Tool',
+                     typeNamePlural: 'Tools',
+                     title: { type: #STANDARD, value: 'ToolName' },
+                     description: { type: #STANDARD, value: 'Description' } },
+       presentationVariant: [ { sortOrder: [ { by: 'ToolName', direction: #ASC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_AccessToolTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Tool', position: 10 } ]
+  @UI.hidden: true
+  AccessId;
+
+  @EndUserText.label: 'Tool'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH } ],
+         identification: [ { position: 10 } ] }
+  ToolName;
+
+  @EndUserText.label: 'Description'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ] }
+  Description;
+
+  @EndUserText.label: 'Switched On'
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ] }
+  IsEnabled;
+
+  @EndUserText.label: 'Mandatory'
+  @EndUserText.quickInfo: 'The process does not start if the user may not use this tool'
+  @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
+         identification: [ { position: 40 } ] }
+  IsMandatory;
+}

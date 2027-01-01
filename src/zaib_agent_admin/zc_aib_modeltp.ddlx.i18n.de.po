@@ -1,0 +1,39 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "0 means the default of the format"
+msgstr "0 bedeutet Standardwert des Formats"
+
+msgid "Changed By"
+msgstr "Geändert von"
+
+msgid "Changed On"
+msgstr "Geändert am"
+
+msgid "Connection"
+msgstr "Verbindung"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Effort"
+msgstr "Aufwand"
+
+msgid "Maximum Output Tokens"
+msgstr "Max. Ausgabe-Tokens"
+
+msgid "Model"
+msgstr "Modell"
+
+msgid "Model ID of the Provider"
+msgstr "Modell-ID des Anbieters"
+
+msgid "Models"
+msgstr "Modelle"
+
+msgid "Passed on to the provider, for example low, medium or high"
+msgstr "Wird an den Anbieter übergeben, zum Beispiel low, medium oder high"

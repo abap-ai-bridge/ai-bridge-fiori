@@ -1,0 +1,36 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Adds and removes leading zeros, for example of customer numbers"
+msgstr "Ergänzt und entfernt führende Nullen, zum Beispiel bei Kundennummern"
+
+msgid "Description for the AI"
+msgstr "Beschreibung für die KI"
+
+msgid "Field"
+msgstr "Feld"
+
+msgid "Field of the View"
+msgstr "Feld des Views"
+
+msgid "Fields"
+msgstr "Felder"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Leading Zeros"
+msgstr "Führende Nullen"
+
+msgid "Name for the AI"
+msgstr "Name für die KI"
+
+msgid "Position"
+msgstr "Position"
+
+msgid "Role"
+msgstr "Rolle"

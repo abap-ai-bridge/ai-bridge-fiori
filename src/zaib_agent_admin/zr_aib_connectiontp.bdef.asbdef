@@ -1,0 +1,52 @@
+managed implementation in class zcl_aib_bp_connection unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZR_AIB_ConnectionTP alias Connection
+persistent table zaib_llm_conn
+draft table zaib_d_conn
+lock master total etag LastChangedAt
+authorization master ( global, instance )
+etag master LocalLastChangedAt
+{
+  // AUTHORITY-CHECK is not allowed while saving, so everything is checked when it is entered
+  create ( precheck );
+  update;
+  delete ( features : instance );
+
+  field ( mandatory : create, readonly : update ) ConnectionId;
+  field ( mandatory ) ApiFormat, Destination, AuthMode;
+  field ( readonly ) Status, LastChangedBy, LastChangedAt, LocalLastChangedAt;
+
+  // The status only changes here, so a connection cannot be released by accident
+  action ( features : instance, authorization : update ) release result [1] $self;
+  action ( features : instance, authorization : update ) withdraw result [1] $self;
+  action ( features : instance, authorization : update ) backToDraft result [1] $self;
+
+  determination setDefaults on modify { create; }
+  validation validateConnection on save { create; update; }
+
+  draft action Resume;
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft determine action Prepare
+  {
+    validation validateConnection;
+  }
+
+  mapping for zaib_llm_conn
+    {
+      ConnectionId       = conn_id;
+      Status             = status;
+      ApiFormat          = api_format;
+      Destination        = dest_name;
+      UrlPath            = url_path;
+      AuthMode           = auth_mode;
+      TimeoutSeconds     = timeout_sec;
+      Description        = description;
+      LastChangedBy      = last_changed_by;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ai-bridge-fiori",
+  "private": true,
+  "description": "Checks for the apps of the ABAP AI Bridge that run without an SAP system",
+  "scripts": {
+    "layers": "node test/offstack/layers.mjs",
+    "lint": "npm run layers && abaplint",
+    "test": "npm run lint"
+  },
+  "devDependencies": {
+    "@abaplint/cli": "2.120.156"
+  }
+}

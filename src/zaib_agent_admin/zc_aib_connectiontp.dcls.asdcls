@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Maintain Connection'
+@MappingRole: true
+define role ZC_AIB_CONNECTIONTP {
+  grant select on ZC_AIB_ConnectionTP
+    where inheriting conditions from entity ZR_AIB_ConnectionTP;
+}

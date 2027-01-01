@@ -1,0 +1,44 @@
+managed implementation in class zcl_aib_bp_model unique;
+strict ( 2 );
+with draft;
+
+define behavior for ZR_AIB_ModelTP alias Model
+persistent table zaib_llm_model
+draft table zaib_d_model
+lock master total etag LastChangedAt
+authorization master ( global, instance )
+etag master LocalLastChangedAt
+{
+  // AUTHORITY-CHECK is not allowed while saving, so everything is checked when it is entered
+  create ( precheck );
+  update ( precheck );
+  delete ( features : instance );
+
+  field ( mandatory : create, readonly : update ) ModelAlias;
+  field ( mandatory ) ConnectionId, ModelId;
+  field ( readonly ) LastChangedBy, LastChangedAt, LocalLastChangedAt;
+
+  validation validateModel on save { create; update; }
+
+  draft action Resume;
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft determine action Prepare
+  {
+    validation validateModel;
+  }
+
+  mapping for zaib_llm_model
+    {
+      ModelAlias         = model_alias;
+      ConnectionId       = conn_id;
+      ModelId            = model_id;
+      MaxOutput          = max_output;
+      Effort             = effort;
+      Description        = description;
+      LastChangedBy      = last_changed_by;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+    }
+}

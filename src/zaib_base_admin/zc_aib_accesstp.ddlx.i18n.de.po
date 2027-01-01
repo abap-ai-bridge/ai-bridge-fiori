@@ -1,0 +1,78 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Access Point"
+msgstr "Zugangspunkt"
+
+msgid "Access Points"
+msgstr "Zugangspunkte"
+
+msgid "Back to Draft"
+msgstr "Zurück zu Entwurf"
+
+msgid "Calls per Minute"
+msgstr "Aufrufe pro Minute"
+
+msgid "Cannot be changed after the first save"
+msgstr "Nach dem ersten Sichern nicht mehr änderbar"
+
+msgid "Changed By"
+msgstr "Geändert von"
+
+msgid "Changed On"
+msgstr "Geändert am"
+
+msgid "Deprecate"
+msgstr "Als veraltet kennzeichnen"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "For a server this is the last part of its address"
+msgstr "Bei einem Server ist dies der letzte Teil seiner Adresse"
+
+msgid "Instructions for the AI"
+msgstr "Anweisungen für die KI"
+
+msgid "Kind"
+msgstr "Art"
+
+msgid "Language of the Texts"
+msgstr "Sprache der Texte"
+
+msgid "Offers Writing Tools"
+msgstr "Schreibende Tools"
+
+msgid "Only for servers. Users still need their own authorization for each writing tool"
+msgstr "Nur für Server. Benutzer brauchen für jedes schreibende Tool weiterhin eine eigene Berechtigung"
+
+msgid "Per user, 0 means 30"
+msgstr "Pro Benutzer, 0 bedeutet 30"
+
+msgid "Release"
+msgstr "Freigeben"
+
+msgid "Responsible"
+msgstr "Verantwortlich"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Text about all tools of this access point"
+msgstr "Text zu allen Tools dieses Zugangspunkts"
+
+msgid "The AI gets the tool descriptions in this language"
+msgstr "Die KI erhält die Beschreibungen der Tools in dieser Sprache"
+
+msgid "Tools (Process)"
+msgstr "Tools (Prozess)"
+
+msgid "Toolsets (Server)"
+msgstr "Toolsets (Server)"
+
+msgid "Withdraw"
+msgstr "Zurückziehen"

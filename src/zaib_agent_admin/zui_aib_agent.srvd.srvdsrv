@@ -1,0 +1,12 @@
+@EndUserText.label: 'AI Bridge Agent: Maintenance'
+define service ZUI_AIB_AGENT {
+  expose ZC_AIB_ConnectionTP as Connection;
+  expose ZC_AIB_ModelTP      as Model;
+  expose ZC_AIB_ProcessTP    as Process;
+  expose ZI_AIB_ConnectionVH as ConnectionHelp;
+  expose ZI_AIB_ModelVH      as ModelHelp;
+  expose ZI_AIB_ProcessVH    as ProcessHelp;
+  expose ZI_AIB_StatusVH     as StatusHelp;
+  expose ZI_AIB_ApiFormatVH  as ApiFormatHelp;
+  expose ZI_AIB_AuthModeVH   as AuthModeHelp;
+}

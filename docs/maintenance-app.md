@@ -1,0 +1,195 @@
+# Maintenance app: toolsets, tools, access points and locks
+
+This guide is for everybody who decides which data of the ABAP system an AI may use. Model connections and limits of processes have their own app, see [its guide](model-app.md).
+
+**Not for production yet.** Recording in transport requests is new. It has worked in one system, importing such a request into another system has not been tried. Behavior for users with restricted authorizations has not been tested.
+
+This guide uses the English labels. With a German logon the labels are in German, messages stay in English.
+
+The examples and screenshots show the order demo of [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo), which is not part of the product.
+
+## The four areas
+
+| Area | What you decide there | Example |
+| --- | --- | --- |
+| Toolset | a group of tools that belong together, also the unit for authorizations | `DEMO` |
+| Tool | one function for the AI, usually a search on a CDS view | `demo_order_search` |
+| Access Point | who gets which tools: a *server* for AI clients that call in, or a *process* in which ABAP calls a model | `DEMO`, `DEMO_AGENT` |
+| Object Lock | emergency stop for an access point, a toolset or a tool | |
+
+An AI client can use a tool only if tool, toolset and access point are all released, none of them is locked, and the user is authorized for the tool. A process skips the toolset assignment: it gets single tools.
+
+## Open the app
+
+1. In ADT open the service binding `ZUI_AIB_ADMIN_O4`. After a new installation choose *Publish* first.
+2. Select the entity `Toolset`, `Tool`, `AccessPoint` or `ObjectLock` and choose *Preview*. Each entity opens in its own browser page.
+3. Sign in and choose *Go* to load the list.
+
+![List of toolsets with the buttons for status, Create and Delete](images/toolset-list.png)
+
+To change an entry, open it with a click on its row and choose *Edit*. The buttons for the status are on the page of the entry. In the list they are active once you select a row.
+
+If the list stays empty, you probably lack the [authorization](#authorizations): the app only shows what you may maintain.
+
+## Status
+
+Every toolset, tool and access point has a status. It only changes through the buttons, never by editing a field.
+
+| Status | Works for callers | Button that leads there |
+| --- | --- | --- |
+| Draft | no | *Back to Draft*, also the status of every new entry |
+| Released | yes | *Release* |
+| Deprecated | yes | *Deprecate*, only from Released |
+| Removed | no | *Withdraw*, only from Released or Deprecated |
+
+- **Draft has two meanings.** The status *Draft* means "not visible for callers yet". Independent of that, SAP Fiori keeps your unsaved changes as a draft version until you choose *Create* or *Save*.
+- A change of a released entry works as soon as you save it.
+- Only entries in status Draft can be deleted. If *Delete* is not available, see [Problems](#problems).
+
+## Create a toolset
+
+1. Open `Toolset` and choose *Create*.
+2. Enter a name with A to Z, 0 to 9 and `_`, and a description. The name cannot be changed later.
+3. Save and choose *Release*.
+
+## Create a tool on a CDS view
+
+The view needs an access control (DCL) and `@AccessControl.authorizationCheck: #MANDATORY`. Without both the tool cannot be released, because a view without access control shows all rows to everybody.
+
+1. Open `Tool` and choose *Create*.
+2. Fill in the header:
+
+   | Field | Meaning |
+   | --- | --- |
+   | Tool | name for the AI, only a to z, 0 to 9 and `_`, cannot be changed later |
+   | Toolset | decides who may maintain the tool, and which servers offer it |
+   | Description for the AI | the AI chooses the tool by this text, so say what it finds and what it returns |
+   | CDS View or Tool Key | name of the CDS view |
+   | Handler Class | keep `ZCL_AIB_TOOL_VIEW` for a CDS view |
+   | Maximum Rows | limit for one call, 50 is the default |
+
+3. Choose *Add Fields of the View*. The app adds all fields that are not in the list yet.
+
+   The button only works in edit mode: for an existing tool choose *Edit* first, a new tool is already in edit mode. The AI gets the new fields after you save.
+4. Delete the fields that the AI must not see, and maintain the others:
+
+   | Column | Meaning |
+   | --- | --- |
+   | Name for the AI | unique, letters, digits and `_` |
+   | Role | *Output only*, *Optional filter* or *Mandatory filter* |
+   | Filter | *One value*, *Range (From and To)* or *List of values* |
+   | Leading Zeros | adds and removes leading zeros, for example of customer numbers |
+   | Description for the AI | meaning of the field |
+
+5. Give at least one field the role *Mandatory filter*. Without one the tool cannot be released, so that nobody can read the whole view.
+6. Save and choose *Release*. The app now checks view, access control and fields. Every later change of a released tool is checked again.
+
+The finished demo tool looks like this:
+
+![Tool demo_order_search with its header and seven fields](images/tool-detail.png)
+
+A tool with its own code has its class in *Handler Class* and its key in *CDS View or Tool Key*. It has no fields. See [Tools with their own code](https://github.com/abap-ai-bridge/ai-bridge-base#tools-with-their-own-code).
+
+## Create an access point
+
+![List with two servers and one process](images/access-point-list.png)
+
+1. Open `AccessPoint` and choose *Create*.
+2. Choose the kind. **It cannot be changed after the first save.**
+
+   | Kind | Use it when | Gets |
+   | --- | --- | --- |
+   | Server for AI clients | a client such as Claude Code calls in through [ai-bridge-mcp](https://github.com/abap-ai-bridge/ai-bridge-mcp) | toolsets |
+   | Process that calls a model | an ABAP program asks a model through [ai-bridge-agent](https://github.com/abap-ai-bridge/ai-bridge-agent) | single tools |
+
+3. Fill in the other fields:
+
+   | Field | Meaning |
+   | --- | --- |
+   | Access Point | name with A to Z, 0 to 9 and `_`. For a server it is the last part of the address, so it cannot be changed later |
+   | Offers Writing Tools | only for servers. Without it, tools that change data are hidden. Callers still need their own authorization for each writing tool |
+   | Calls per Minute | limit per user, 0 means 30 |
+   | Language of the Texts | the AI gets the tool descriptions in this language |
+   | Instructions for the AI | text about all tools of this access point, for example what the AI has to ask for first |
+
+4. Add the tools:
+   - **Server:** add toolsets under *Toolsets (Server)*. All released tools of these toolsets are offered.
+   - **Process:** add tools under *Tools (Process)* and set *Switched On*. *Mandatory* means that the process does not start if the user may not use this tool.
+5. Save and choose *Release*.
+
+A server with one toolset:
+
+![Access point DEMO of kind server with toolset DEMO](images/access-point-server.png)
+
+A process with one mandatory tool:
+
+![Access point DEMO_AGENT of kind process with tool demo_order_search](images/access-point-process.png)
+
+A process also needs a model and limits. Maintain them in the [app for models](model-app.md).
+
+## Transport requests
+
+Toolsets, tools with their fields, and access points with their assignments are customizing. Change and release them in the development system and transport them. What happens when you save depends on the client setting in transaction SCC4:
+
+| Changes in the client | What the app does |
+| --- | --- |
+| automatic recording | records the entry in your open customizing request for the AI Bridge and shows its number. If you have none, it saves nothing and says so |
+| without automatic recording | also needs an open request to save, because the app cannot tell this setting from automatic recording. SAP's interface then records nothing and does not say so, so transport the entry by hand |
+| no transports allowed | saves and tells you that nothing was recorded |
+| no changes allowed | shows everything, *Create*, *Edit*, *Delete* and the status buttons are not available |
+
+- An entry is always recorded completely: a tool with all its fields, an access point with all its toolsets and tools. A deleted entry is recorded too and disappears in the target system.
+- **Only requests whose description starts with `AI Bridge` are used**, so nothing lands in a request for something else. If you have several, the newest one counts.
+- **Create the request before you save:** run the class `ZCL_AIB_NEW_REQUEST` in ADT with F9. It shows the request that the app will use and creates one if you have none. Your draft is kept until then.
+- The app only uses requests with the attribute `SAP_CUS_TRANSPORT_CATEGORY`. Requests from this class have it, requests from SE10 may not.
+- If recording fails, nothing is saved. If saving fails for another reason, the entry may already be in the request. That does no harm.
+- Transport the CDS view and its access control first. Until they are there, the tool answers with an error.
+- Locks are not recorded. They belong to one system and also work in a production client.
+
+## Lock something in an emergency
+
+A lock works from the next call on, for all users. It needs no change of the locked entry, and the status stays as it is.
+
+1. Open `ObjectLock` and choose *Lock*.
+2. Choose the kind (access point, toolset or tool) and the name, and enter a reason.
+3. Confirm. The list shows who locked what, when and why.
+
+![Dialog Lock with kind, name and reason](images/lock-dialog.png)
+
+To unlock, select the row and choose *Unlock*.
+
+Lock the smallest thing that solves the problem. Locking a toolset stops its tools at every access point, locking an access point stops all its tools.
+
+## Authorizations
+
+| Task | Authorization object | Activity | Checked for |
+| --- | --- | --- | --- |
+| show and maintain toolsets and tools | `ZAIB_TOOL` | 02 | toolset |
+| show and maintain access points | `ZAIB_ACC` | 02 | access point |
+| add a toolset or tool to an access point, switch a tool on | `ZAIB_ACC` and `ZAIB_TOOL` | 02 | access point, and toolset |
+| show locks | `ZAIB_LOCK` | 03 | kind and name |
+| lock | `ZAIB_LOCK` | 05 | kind and name |
+| unlock | `ZAIB_LOCK` | 95 | kind and name |
+
+- There is no right to only display. Except for locks, only users who may change an entry can see it.
+- In `ZAIB_LOCK` the kind is `A` access point, `S` toolset or `T` tool. Enter names in upper case, also those of tools.
+- Whoever locks also needs activity 03, otherwise they do not see the lock afterwards.
+- These authorizations are for maintenance only. To *use* a tool, a user needs `ZAIB_TOOL` with activity 03 for toolset and tool.
+
+## Problems
+
+| What you see | Reason and solution |
+| --- | --- |
+| *Create* and *Edit* are missing | You may not maintain the entry, or the client is closed for customizing, see [Transport requests](#transport-requests) |
+| `Not saved: you have no open customizing request "AI Bridge..." ...` | Run `ZCL_AIB_NEW_REQUEST` with F9 in ADT, then save again |
+| `... was not recorded: ...` | The transport system refused the entry, the text says why. Nothing was saved |
+| The list is empty | Choose *Go*. If it stays empty, you may not maintain any entry, see [Authorizations](#authorizations) |
+| The list of locks still asks you to set filters after *Go* | There are no locks that you may see |
+| *Delete* is not available | The status is not Draft. Or a toolset still has tools or is assigned to an access point, or a tool is assigned to a process |
+| `No mandatory filter configured.` | Give at least one field the role *Mandatory filter* |
+| `... needs an access control and authorizationCheck #MANDATORY.` | Change the CDS view, then release the tool again |
+| `A server gets its tools through toolsets, not one by one.` | Delete the rows under *Tools (Process)* |
+| `A process gets single tools, not toolsets.` | Delete the rows under *Toolsets (Server)* |
+| `You may not maintain toolset ...` | You need `ZAIB_TOOL` with activity 02 for this toolset, also to assign it |
+| `... does not exist, nothing was locked.` | The name is wrong. Choose it from the value help |
+| A released tool does not appear in the AI client | Check the status of toolset and access point, the locks, and the authorization of the user. `REASON` in table `ZAIB_AUDIT` tells why a call was rejected, see [What a call goes through](https://github.com/abap-ai-bridge/ai-bridge-base#what-a-call-goes-through) |

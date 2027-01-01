@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Maintain Lock'
+@MappingRole: true
+define role ZC_AIB_LOCKTP {
+  grant select on ZC_AIB_LockTP
+    where inheriting conditions from entity ZR_AIB_LockTP;
+}

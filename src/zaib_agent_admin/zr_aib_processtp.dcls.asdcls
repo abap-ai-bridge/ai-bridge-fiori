@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Process Settings'
+@MappingRole: true
+define role ZR_AIB_PROCESSTP {
+  grant select on ZR_AIB_ProcessTP
+    where ( ProcessId ) = aspect pfcg_auth( ZAIB_ACC, ZAIB_ANAM, ACTVT = '02' );
+}

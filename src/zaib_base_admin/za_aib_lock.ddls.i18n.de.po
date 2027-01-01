@@ -1,0 +1,18 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "AI Bridge: Input for a Lock"
+msgstr "AI Bridge: Eingabe für eine Sperre"
+
+msgid "Kind"
+msgstr "Art"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Reason"
+msgstr "Grund"

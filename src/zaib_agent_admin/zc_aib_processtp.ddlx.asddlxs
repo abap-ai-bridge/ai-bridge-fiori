@@ -1,0 +1,50 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Process',
+                     typeNamePlural: 'Processes',
+                     title: { type: #STANDARD, value: 'ProcessId' },
+                     description: { type: #STANDARD, value: 'Description' } },
+       presentationVariant: [ { sortOrder: [ { by: 'ProcessId', direction: #ASC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_ProcessTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Process', position: 10 } ]
+  @EndUserText.label: 'Process'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH } ],
+         identification: [ { position: 10 } ],
+         selectionField: [ { position: 10 } ] }
+  ProcessId;
+
+  @EndUserText.label: 'Description'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ] }
+  Description;
+
+  @EndUserText.label: 'Model Alias'
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ],
+         selectionField: [ { position: 20 } ] }
+  ModelAlias;
+
+  @EndUserText.label: 'Maximum Model Calls'
+  @EndUserText.quickInfo: 'Per run, 0 means the default'
+  @UI: { lineItem: [ { position: 40, importance: #HIGH, cssDefault.width: '11em' } ],
+         identification: [ { position: 40 } ] }
+  MaxSteps;
+
+  @EndUserText.label: 'Maximum Tokens'
+  @EndUserText.quickInfo: 'Per run, checked after each model call. 0 means the default'
+  @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
+         identification: [ { position: 50 } ] }
+  MaxTokens;
+
+  @EndUserText.label: 'Changed By'
+  @UI: { identification: [ { position: 100 } ] }
+  LastChangedBy;
+
+  @EndUserText.label: 'Changed On'
+  @UI: { lineItem: [ { position: 110, importance: #HIGH } ],
+         identification: [ { position: 110 } ] }
+  LastChangedAt;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}
