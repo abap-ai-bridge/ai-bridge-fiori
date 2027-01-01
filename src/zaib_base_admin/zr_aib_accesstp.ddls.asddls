@@ -6,6 +6,8 @@ define root view entity ZR_AIB_AccessTP
   composition [0..*] of ZR_AIB_AccessToolsetTP as _Toolset
   composition [0..*] of ZR_AIB_AccessToolTP    as _Tool
   association [0..1] to ZI_AIB_AccessKindVH as _Kind   on $projection.Kind = _Kind.Kind
+  association [0..1] to ZI_AIB_LogLevelVH as _LogEdge on $projection.LogEdge = _LogEdge.LogLevel
+  association [0..1] to ZI_AIB_LogLevelVH as _LogSap on $projection.LogSap = _LogSap.LogLevel
   association [0..1] to ZI_AIB_StatusVH     as _Status on $projection.Status = _Status.Status
 {
   key access_id             as AccessId,
@@ -17,6 +19,8 @@ define root view entity ZR_AIB_AccessTP
       responsible           as Responsible,
       description           as Description,
       instructions          as Instructions,
+      log_sap               as LogSap,
+      log_edge              as LogEdge,
       @Semantics.user.lastChangedBy: true
       last_changed_by       as LastChangedBy,
       // Only with this type the service shows a date and time and not a decimal number
@@ -27,5 +31,7 @@ define root view entity ZR_AIB_AccessTP
       _Toolset,
       _Tool,
       _Kind,
+      _LogEdge,
+      _LogSap,
       _Status
 }

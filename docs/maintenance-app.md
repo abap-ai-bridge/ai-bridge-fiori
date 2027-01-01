@@ -164,6 +164,7 @@ The tool reads the view and not the OData service. Logic of the service is missi
    | Access Point | name with A to Z, 0 to 9 and `_`. For a server it is the last part of the address, so it cannot be changed later |
    | Offers Writing Tools | only for servers. Without it, tools that change data are hidden. Callers still need their own authorization for each writing tool |
    | Calls per Minute | limit per user, 0 means 30 |
+   | Log in SAP, Log at the Edge | see [How much is logged](#how-much-is-logged) |
    | Language of the Texts | the AI gets the tool descriptions in this language |
    | Instructions for the AI | text about all tools of this access point, for example what the AI has to ask for first |
 
@@ -181,6 +182,21 @@ A process with one mandatory tool:
 ![Access point DEMO_AGENT of kind process with tool demo_order_search](images/access-point-process.png)
 
 A process also needs a model and limits. Maintain them in the [app for models](model-app.md).
+
+## How much is logged
+
+Toolsets and access points have the field *Log in SAP*:
+
+| Value | What is logged |
+| --- | --- |
+| Full, with arguments | every call with its arguments |
+| Short, without arguments | every call, but not what was asked for |
+| None, only errors and writing | only refused, failed and writing calls, without arguments |
+| Not set | at an access point: the toolset decides. At a toolset: full |
+
+The access point wins over its toolsets. A change works from the next call on. Details are in [ai-bridge-base](https://github.com/abap-ai-bridge/ai-bridge-base#how-much-is-logged).
+
+*Log at the Edge* has the same values. It is meant for an MCP server in front of SAP, which does not exist yet, and has no effect until then.
 
 ## Transport requests
 
