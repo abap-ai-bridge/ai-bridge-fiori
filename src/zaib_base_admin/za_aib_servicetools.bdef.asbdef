@@ -4,6 +4,7 @@ strict ( 2 );
 with hierarchy;
 
 define behavior for ZA_AIB_ServiceTools alias ServiceTools
+with control
 {
   field ( mandatory : execute ) Toolset, ServiceDefinition;
 }
