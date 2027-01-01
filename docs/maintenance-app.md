@@ -262,7 +262,7 @@ With *Data Protection* at the toolset the AI gets placeholders such as `CUSTOMER
 | Real value | everything | status, currency, material group |
 | Placeholder | a placeholder. Enter a *Placeholder Type* in capital letters, for example `CUSTOMER` | customer number |
 | Name, only for the person | nothing. The person sees the name next to the number. Enter the same *Placeholder Type* as at the number | customer name |
-| Roughly | year and month, the first two digits, or the first two characters | date, amount, postal code |
+| Roughly | year and month, the first two characters, or a number rounded down to its first two digits and at least to tens: 128500 becomes 120000, 99.50 becomes 90, and everything below 10 becomes 0 | date, amount, postal code |
 | Hidden | nothing | phone number |
 | Not decided | the tool is not offered | |
 
