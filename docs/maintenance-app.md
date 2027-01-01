@@ -96,7 +96,7 @@ The finished demo tool looks like this:
 | Custom Entity | `ZCL_AIB_TOOL_QUERY` | name of the [custom entity](#create-a-tool-on-a-custom-entity) |
 | Own Code | your own class. If it has no tool yet, type its name into *Kind* | key of the tool: `INVOICE_CHECK` stands for the local class `lcl_invoice_check` in your class |
 
-Without a search term the value help of *Source* lists your own objects, whose names start with Z or Y. Search for a part of the name to find all others too, for example views of SAP. It shows at most 1000 entries.
+Without a search term the value help of *Source* lists your own objects, whose names start with Z or Y. Search for a part of the name to find all others too: views of SAP, and own objects in a namespace such as `/FIRMA/`. The list ends after 1000 entries, also for own objects, and the search finds the rest.
 
 ![Value help of Source with the search term aib_demo and nine CDS views](images/tool-source-help.png)
 
