@@ -33,8 +33,8 @@ CLASS lhc_tool DEFINITION INHERITING FROM cl_abap_behavior_handler.
                 input         TYPE za_aib_servicetools
       RETURNING VALUE(result) TYPE zcl_aib_service_tools=>tt_proposal
       RAISING   zcx_aib_tool.
-    "! One text for each reason, with the names of the entities
-    METHODS skipped
+    "! Skipped entities and tools that cannot be released yet: one text for each reason, with the names
+    METHODS remarks
       IMPORTING proposals     TYPE zcl_aib_service_tools=>tt_proposal
       RETURNING VALUE(result) TYPE string_table.
 ENDCLASS.
@@ -177,7 +177,7 @@ CLASS lhc_tool IMPLEMENTATION.
           APPEND VALUE #( %cid = key-%cid %msg = NEW zcx_aib_message( text = error->get_text( ) ) ) TO reported-tool.
           CONTINUE.
       ENDTRY.
-      LOOP AT skipped( proposals ) INTO DATA(text).
+      LOOP AT remarks( proposals ) INTO DATA(text).
         APPEND VALUE #( %cid = key-%cid
                         %msg = NEW zcx_aib_message( severity = if_abap_behv_message=>severity-warning text = text ) )
           TO reported-tool.
@@ -255,10 +255,12 @@ CLASS lhc_tool IMPLEMENTATION.
     ENDLOOP.
   ENDMETHOD.
 
-  METHOD skipped.
-    LOOP AT proposals INTO DATA(proposal) WHERE problem IS NOT INITIAL
-        GROUP BY ( problem = proposal-problem ) INTO DATA(group).
-      DATA(text) = |Skipped, { group-problem }:|.
+  METHOD remarks.
+    LOOP AT proposals INTO DATA(proposal) WHERE problem IS NOT INITIAL OR warning IS NOT INITIAL
+        GROUP BY ( reason = COND string( WHEN proposal-problem IS NOT INITIAL
+                                         THEN |Skipped, { proposal-problem }|
+                                         ELSE |Cannot be released, { proposal-warning }| ) ) INTO DATA(group).
+      DATA(text) = |{ group-reason }:|.
       DATA(hidden) = 0.
       LOOP AT GROUP group INTO DATA(member).
         " A message has room for about 200 characters

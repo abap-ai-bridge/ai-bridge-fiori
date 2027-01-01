@@ -12,6 +12,8 @@ CLASS zcl_aib_service_tools DEFINITION PUBLIC FINAL CREATE PUBLIC.
         fields      TYPE zcl_aib_tool_view=>tt_config,
         "! Why there can be no tool for it, otherwise initial
         problem     TYPE string,
+        "! Why the tool cannot be released yet, otherwise initial
+        warning     TYPE string,
       END OF ty_proposal,
       tt_proposal TYPE STANDARD TABLE OF ty_proposal WITH EMPTY KEY.
     "! @parameter service | service definition
@@ -113,6 +115,10 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
       result-problem = `no field with a supported type`.
       RETURN.
     ENDIF.
+    IF zcl_aib_admin=>is_protected( result-source ) = abap_false.
+      " A draft is still useful: a person can replace the view by an own one with an access control
+      result-warning = `no access control with #MANDATORY`.
+    ENDIF.
     " Only a start: the AI chooses the tool by this text, so a person should improve it
     DATA(title) = label( reader->entity( view ) ).
     result-description = |Reads { COND string( WHEN title IS INITIAL THEN entity ELSE title ) }|.
@@ -138,8 +144,6 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
     ENDCASE.
     IF result IS INITIAL AND parameters IS NOT INITIAL.
       result = `view with parameters, not supported`.
-    ELSEIF result IS INITIAL AND zcl_aib_admin=>is_protected( CONV #( view ) ) = abap_false.
-      result = `no access control with #MANDATORY`.
     ENDIF.
   ENDMETHOD.
 

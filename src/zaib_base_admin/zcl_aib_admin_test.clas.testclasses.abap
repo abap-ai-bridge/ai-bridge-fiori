@@ -357,7 +357,7 @@ CLASS ltcl_tool IMPLEMENTATION.
     create_from_service( IMPORTING has_failed = DATA(has_failed) text = DATA(text) ).
     cl_abap_unit_assert=>assert_false( act = has_failed msg = text ).
     " The value helps of the service are open to everybody
-    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*no access control with ##MANDATORY*` ).
+    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*Cannot be released, no access control with ##MANDATORY*` ).
     cl_abap_unit_assert=>assert_initial( commit( ) ).
     SELECT SINGLE FROM zaib_tool FIELDS toolset, class_name, source, status, max_rows
       WHERE tool_name = 'test_object_lock' INTO @DATA(tool).
@@ -389,8 +389,13 @@ CLASS ltcl_tool IMPLEMENTATION.
   ENDMETHOD.
   METHOD service_unprotected_entity.
     create_from_service( EXPORTING entity = `StatusHelp` IMPORTING has_failed = DATA(has_failed) text = DATA(text) ).
-    cl_abap_unit_assert=>assert_true( has_failed ).
-    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*##MANDATORY: StatusHelp*` ).
+    cl_abap_unit_assert=>assert_false( act = has_failed msg = text ).
+    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*Cannot be released*##MANDATORY: StatusHelp*` ).
+    cl_abap_unit_assert=>assert_initial( commit( ) ).
+    MODIFY ENTITIES OF zr_aib_tooltp
+      ENTITY tool EXECUTE release FROM VALUE #( ( toolname = 'test_status_help' ) ) FAILED DATA(failed).
+    cl_abap_unit_assert=>assert_initial( failed-tool ).
+    cl_abap_unit_assert=>assert_char_cp( act = commit( ) exp = `*needs an access control*` ).
   ENDMETHOD.
 ENDCLASS.
 
@@ -448,7 +453,10 @@ CLASS ltcl_service_tools IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = propose( `zc_aib_locktp` )-entity exp = `ObjectLock` ).
   ENDMETHOD.
   METHOD unprotected_view.
-    cl_abap_unit_assert=>assert_char_cp( act = propose( `StatusHelp` )-problem exp = `*##MANDATORY*` ).
+    DATA(proposal) = propose( `StatusHelp` ).
+    cl_abap_unit_assert=>assert_initial( proposal-problem ).
+    cl_abap_unit_assert=>assert_char_cp( act = proposal-warning exp = `*##MANDATORY*` ).
+    cl_abap_unit_assert=>assert_not_initial( proposal-fields ).
   ENDMETHOD.
   METHOD unknown_service.
     TRY.
