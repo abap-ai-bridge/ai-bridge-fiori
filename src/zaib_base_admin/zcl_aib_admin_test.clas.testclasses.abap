@@ -433,6 +433,9 @@ CLASS ltcl_service_tools IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = cut->json_name( `SalesOrder` ) exp = `salesOrder` ).
     cl_abap_unit_assert=>assert_equals( act = cut->json_name( `ID` ) exp = `id` ).
     cl_abap_unit_assert=>assert_equals( act = cut->json_name( `x` ) exp = `x` ).
+    cl_abap_unit_assert=>assert_equals( act = cut->words( `TravelID` ) exp = `Travel ID` ).
+    cl_abap_unit_assert=>assert_equals( act = cut->words( `BPCustomerName` ) exp = `BP Customer Name` ).
+    cl_abap_unit_assert=>assert_initial( cut->words( `CUSTOMER` ) ).
   ENDMETHOD.
   METHOD keys_are_filters.
     DATA(fields) = propose( `Field` )-fields.
@@ -444,7 +447,7 @@ CLASS ltcl_service_tools IMPLEMENTATION.
     DATA(proposal) = propose( `Toolset` ).
     cl_abap_unit_assert=>assert_initial( proposal-problem ).
     cl_abap_unit_assert=>assert_equals( act = proposal-tool_name exp = 'test_toolset' ).
-    cl_abap_unit_assert=>assert_char_cp( act = proposal-description exp = `Reads * by toolset` ).
+    cl_abap_unit_assert=>assert_equals( act = proposal-description exp = 'Reads Toolset by toolset' ).
     DATA(field) = proposal-fields[ field_name = 'LASTCHANGEDBY' ].
     cl_abap_unit_assert=>assert_equals( act = field-json_name exp = 'lastChangedBy' ).
     cl_abap_unit_assert=>assert_not_initial( field-text ).

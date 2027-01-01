@@ -35,6 +35,10 @@ CLASS zcl_aib_service_tools DEFINITION PUBLIC FINAL CREATE PUBLIC.
       IMPORTING name          TYPE csequence
       RETURNING VALUE(result) TYPE string.
     METHODS constructor.
+    "! TravelID -> Travel ID. Initial if the name has no upper and lower case, so its words are unknown.
+    METHODS words
+      IMPORTING name          TYPE csequence
+      RETURNING VALUE(result) TYPE string.
   PRIVATE SECTION.
     DATA reader TYPE REF TO zcl_aib_service_reader.
     CONSTANTS max_name_length TYPE i VALUE 40.
@@ -94,6 +98,15 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
                      ELSE to_lower( substring( val = name len = 1 ) ) && substring( val = name off = 1 ) ).
   ENDMETHOD.
 
+  METHOD words.
+    IF name = to_upper( name ).
+      RETURN.
+    ENDIF.
+    result = replace( val = name pcre = `([a-z0-9])([A-Z])` with = `$1 $2` occ = 0 ).
+    result = replace( val = result pcre = `([A-Z])([A-Z][a-z])` with = `$1 $2` occ = 0 ).
+    result = replace( val = result sub = `_` with = ` ` occ = 0 ).
+  ENDMETHOD.
+
   METHOD propose_tool.
     result-entity = entity.
     result-source = view.
@@ -120,7 +133,8 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
       result-warning = `no access control with #MANDATORY`.
     ENDIF.
     " Only a start: the AI chooses the tool by this text, so a person should improve it
-    DATA(title) = label( reader->entity( view ) ).
+    " Not the label of the view: it comes in the logon language and would give a mixed sentence.
+    DATA(title) = words( entity ).
     result-description = |Reads { COND string( WHEN title IS INITIAL THEN entity ELSE title ) }|.
     READ TABLE result-fields INTO DATA(filter) WITH KEY role = 'R'.
     IF sy-subrc = 0.
@@ -180,6 +194,10 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
         <proposal>-json_name = json_name( source_name ).
       ENDIF.
       <proposal>-text = label( field ).
+      IF <proposal>-text IS INITIAL.
+        " There is no label in the logon language
+        <proposal>-text = words( source_name ).
+      ENDIF.
       element ?= components[ name = field_name ]-type.
       <proposal>-is_alpha = xsdbool( element->edit_mask = '==ALPHA' ).
       IF content->get_key_indicator( ) = abap_true

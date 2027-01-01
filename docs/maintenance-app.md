@@ -114,7 +114,8 @@ What the app fills in:
 | Value | Comes from |
 | --- | --- |
 | Name for the AI | name of the field in the view |
-| Description for the AI | label of view or field, in the language of your logon |
+| Description for the AI, tool | name of the entity and the mandatory filter, in English. Replace it by a better text |
+| Description for the AI, field | label of the field in the language of your logon. Without a label in this language: the words of the field name |
 | Mandatory filter | first key field |
 | Optional filter | the other key fields |
 | Leading Zeros | data type of the field |
