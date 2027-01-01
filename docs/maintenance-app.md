@@ -237,7 +237,7 @@ Toolsets and access points have the field *Log in SAP*:
 
 The access point wins over its toolsets. A change works from the next call on. Details are in [ai-bridge-base](https://github.com/abap-ai-bridge/ai-bridge-base#how-much-is-logged).
 
-*Log at the Edge* has the same values. It is meant for an MCP server in front of SAP, which does not exist yet, and has no effect until then.
+*Log at the Edge* has the same values. It is meant for the [edge](https://github.com/abap-ai-bridge/ai-bridge-edge), an MCP server in front of SAP with its own log. *Not set* at both means there: the setting of the edge counts. A change reaches the edge after five minutes at the latest. Without an edge the field has no effect.
 
 ## Transport requests
 
