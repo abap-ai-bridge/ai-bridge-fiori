@@ -8,9 +8,10 @@ Maintenance apps in Fiori and the HTTP entry point for the [ABAP AI Bridge](http
 | --- | --- |
 | `ZAIB_BASE_ADMIN` | app for toolsets, tools, access points and locks |
 | `ZAIB_AGENT_ADMIN` | app for connections, models and process settings |
+| `ZAIB_RAP_TOOLS` | superclass for [writing tools on RAP business objects](#writing-tools-on-rap-business-objects), and the save with their error messages |
 | `ZAIB_MCP_HTTP` | HTTP entry point `ZCL_AIB_HTTP` for AI clients |
 
-All three need ABAP for Cloud Development on release 2023: RAP with drafts, the transport API of SAP and the HTTP service. Older releases cannot activate them, that is why they are not in the tool base.
+All of them need ABAP for Cloud Development on release 2023: RAP with drafts, the transport API of SAP and the HTTP service. Older releases cannot activate them, that is why they are not in the tool base.
 
 | Needs | For |
 | --- | --- |
@@ -26,7 +27,7 @@ If ABAP itself shall ask a language model, install [ai-bridge-onprem](https://gi
 
 ## Move from the older repositories
 
-Until January 2027 these three packages were part of ai-bridge-base, ai-bridge-agent and ai-bridge-mcp. Their names are unchanged, only the parent package is new. **Do this before the next pull of these repositories**, otherwise abapGit offers to delete the objects.
+Until January 2027 `ZAIB_BASE_ADMIN`, `ZAIB_AGENT_ADMIN` and `ZAIB_MCP_HTTP` were part of ai-bridge-base, ai-bridge-agent and ai-bridge-mcp. Their names are unchanged, only the parent package is new. **Do this before the next pull of these repositories**, otherwise abapGit offers to delete the objects.
 
 1. Create the package `ZAIB_FIORI` below `ZAIB` with language version *ABAP for Cloud Development*.
 2. Change the parent package (superpackage) of `ZAIB_BASE_ADMIN`, `ZAIB_AGENT_ADMIN` and `ZAIB_MCP_HTTP` to `ZAIB_FIORI`. No object changes its package.
@@ -78,6 +79,31 @@ The labels are in English and German, the language of the logon decides. For all
 - An API key only works for the destination and path for which it was entered. After a change of either, enter it again with `ZAIB_LLM_KEY_SET`. **Keys from before this version must be entered again once.**
 - Model and limits of a process are customizing: the app records them in a transport request and changes nothing in a client that is closed for customizing. It works like the [app for tools](docs/maintenance-app.md#transport-requests). Recording has worked on ABAP Platform 2023, importing such a request into another system has not been tried yet. The behavior definition has `strict` instead of `strict ( 2 )`, because SAP's transport API commits while saving and `strict ( 2 )` forbids that. Connections and models belong to one system and are not recorded.
 
+## Writing tools on RAP business objects
+
+A tool can create, change or release something through a RAP business object. The object does what it does for every other caller: it checks the user, the values and the status. `ZCL_AIB_RAP_TOOL` is the superclass for such a tool. It works like `ZCL_AIB_TOOL`, see [A tool with its own code](https://github.com/abap-ai-bridge/ai-bridge-mcp/blob/main/docs/tool-with-own-code.md), and a release needs no more than this:
+
+```abap
+METHOD run.
+  MODIFY ENTITIES OF zr_aib_demopurchordertp
+    ENTITY purchaseorder EXECUTE release FROM VALUE #( ( purchaseorder = input-purchase_order ) )
+    FAILED DATA(failed) REPORTED DATA(reported).
+  check_response( failed = failed reported = reported ).
+  output-purchase_order = input-purchase_order.
+ENDMETHOD.
+```
+
+| What | How |
+| --- | --- |
+| Errors | `CHECK_RESPONSE` ends the tool if `FAILED` is not empty. The client gets the messages of the object, or the reason from `FAILED` if there are none |
+| Save | Done by the call chain after `RUN`. Never use `COMMIT ENTITIES`. If a validation fails then, nothing is saved, and the client gets its messages instead of a success |
+| Number assigned while saving (late numbering) | Keep `%pid` of `MAPPED` in an attribute, redefine `AFTER_SAVE` and get the number with `CONVERT KEY` |
+| Authorizations | Checked by the object. Never use `IN LOCAL MODE` or `PRIVILEGED`, otherwise nobody checks them |
+| Activity in `DEFINE` | `ACTIVITY_CREATE` 01, `ACTIVITY_CHANGE` 23, `ACTIVITY_EXECUTE` 16 for an action, `ACTIVITY_DELETE` 06. The user needs the same one in `ZAIB_TOOL`, besides 03 |
+| Access point | needs *Offers Writing Tools* |
+
+A complete example with reading, creating, changing and releasing purchase orders is in [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo/blob/main/docs/purchase-orders.md). This package has not run in a system yet.
+
 ## HTTP entry point
 
 The HTTP service `ZAIB_MCP` is part of the repository. Its import into a new system is not tested yet. If it is missing after the installation, create it by hand: in ADT, package `ZAIB_MCP_HTTP`, HTTP service `ZAIB_MCP` with handler class `ZCL_AIB_HTTP`. On-premise also open the service in ADT and press **Publish Locally**. The service has no node in `SICF`. If calls end with `403 Service cannot be reached`, enable it in transaction `UCON_HTTP_SERVICES`.
@@ -92,7 +118,7 @@ Calls, clients and tests are described in [ai-bridge-mcp](https://github.com/aba
 
 Needs Node.js 24, no SAP system: `npm ci`, then `npm run lint`. It checks the dependencies between the packages and ABAP Cloud, GitHub Actions runs it on every push.
 
-The tests `ZCL_AIB_ADMIN_TEST`, `ZCL_AIB_TOOL_VIEW_TEST` and `ZCL_AIB_AGENT_ADMIN_TEST` need the system because of RAP and CDS.
+The tests in `ZCL_AIB_RAP_RESPONSE`, `ZCL_AIB_ADMIN_TEST`, `ZCL_AIB_TOOL_VIEW_TEST` and `ZCL_AIB_AGENT_ADMIN_TEST` need the system because of RAP and CDS.
 
 ## License
 

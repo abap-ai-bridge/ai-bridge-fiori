@@ -33,7 +33,8 @@
     "check_syntax": {
       "exclude": [
         "zcl_aib_bp_\\w+\\.clas\\.locals_imp\\.abap",
-        "zcx_aib_message\\.clas\\.abap"
+        "zcx_aib_message\\.clas\\.abap",
+        "zcl_aib_rap_response\\.clas\\."
       ]
     },
     "unknown_types": true,
