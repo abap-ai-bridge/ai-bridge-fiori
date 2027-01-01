@@ -31,6 +31,10 @@ define root view entity ZC_AIB_ToolTP
       @ObjectModel.text.element: ['ResultViewName']
       ResultView,
       _ResultView.ResultViewName as ResultViewName,
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_RunModeVH', element: 'RunMode' } }]
+      @ObjectModel.text.element: ['RunModeName']
+      RunMode,
+      _RunMode.RunModeName as RunModeName,
       @Search.defaultSearchElement: true
       Description,
       LastChangedBy,

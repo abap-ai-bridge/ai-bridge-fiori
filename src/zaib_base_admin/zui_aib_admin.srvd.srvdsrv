@@ -17,6 +17,7 @@ define service ZUI_AIB_ADMIN {
   expose ZI_AIB_ProtectionVH as ProtectionHelp;
   expose ZI_AIB_ConfirmationVH as ConfirmationHelp;
   expose ZI_AIB_ResultViewVH as ResultViewHelp;
+  expose ZI_AIB_RunModeVH    as RunModeHelp;
   expose ZI_AIB_ToolVH       as ToolHelp;
   expose ZI_AIB_ToolKind      as ToolKindHelp;
   expose ZI_AIB_ToolSourceVH as ToolSourceHelp;

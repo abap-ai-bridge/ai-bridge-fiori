@@ -69,6 +69,12 @@ annotate entity ZC_AIB_ToolTP with
          textArrangement: #TEXT_ONLY }
   ResultView;
 
+  @EndUserText.label: 'How the Call Runs'
+  @EndUserText.quickInfo: 'For long calls. An AI client that cannot ask for the result later waits for the answer'
+  @UI: { identification: [ { position: 68 } ],
+         textArrangement: #TEXT_ONLY }
+  RunMode;
+
   @EndUserText.label: 'Status'
   @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
          identification: [ { position: 70 } ],
@@ -112,6 +118,9 @@ annotate entity ZC_AIB_ToolTP with
 
   @UI.hidden: true
   ResultViewName;
+
+  @UI.hidden: true
+  RunModeName;
 
   @UI.hidden: true
   LocalLastChangedAt;

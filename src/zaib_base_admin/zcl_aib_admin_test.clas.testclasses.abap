@@ -213,11 +213,13 @@ CLASS ltcl_tool IMPLEMENTATION.
   METHOD result_as_table.
     create_tool( ).
     MODIFY ENTITIES OF zr_aib_tooltp
-      ENTITY tool UPDATE FIELDS ( resultview )
-      WITH VALUE #( ( toolname = 'test_orders' resultview = zif_aib_catalog=>result_view-table ) ).
+      ENTITY tool UPDATE FIELDS ( resultview runmode )
+      WITH VALUE #( ( toolname = 'test_orders' resultview = zif_aib_catalog=>result_view-table
+                      runmode = zif_aib_catalog=>run_mode-background ) ).
     cl_abap_unit_assert=>assert_initial( commit( ) ).
-    SELECT SINGLE FROM zaib_tool FIELDS result_view WHERE tool_name = 'test_orders' INTO @DATA(saved).
-    cl_abap_unit_assert=>assert_equals( act = saved exp = zif_aib_catalog=>result_view-table ).
+    SELECT SINGLE FROM zaib_tool FIELDS result_view, run_mode WHERE tool_name = 'test_orders' INTO @DATA(saved).
+    cl_abap_unit_assert=>assert_equals( act = saved-result_view exp = zif_aib_catalog=>result_view-table ).
+    cl_abap_unit_assert=>assert_equals( act = saved-run_mode exp = zif_aib_catalog=>run_mode-background ).
   ENDMETHOD.
   METHOD created_tool_answers.
     released_tool( ).

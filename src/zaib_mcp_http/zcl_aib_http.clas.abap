@@ -4,6 +4,9 @@
 CLASS zcl_aib_http DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     INTERFACES if_http_service_extension.
+    "! Also for the calls that it starts in the background
+    CLASS-METHODS create_invoker
+      RETURNING VALUE(result) TYPE REF TO zif_aib_invoker.
   PRIVATE SECTION.
     METHODS read_request
       IMPORTING request       TYPE REF TO if_web_http_request
@@ -31,13 +34,7 @@ CLASS zcl_aib_http IMPLEMENTATION.
           RETURN.
         ENDIF.
         DATA(mcp_request) = read_request( request ).
-        DATA(invoker) = NEW zcl_aib_invoker( catalog    = NEW zcl_aib_catalog( )
-                                             authorizer = NEW zcl_aib_authorizer( )
-                                             factory    = NEW zcl_aib_factory( )
-                                             limiter    = NEW zcl_aib_limiter( )
-                                             audit      = NEW zcl_aib_audit( )
-                                             tx         = NEW zcl_aib_rap_tx( ) ).
-        DATA(adapter) = NEW zcl_aib_mcp_adapter( invoker   = invoker
+        DATA(adapter) = NEW zcl_aib_mcp_adapter( invoker   = create_invoker( )
                                                  access_id = access_id( request ) ).
         DATA(mcp_response) = NEW zcl_aib_mcp_protocol( adapter )->handle( mcp_request ).
       CATCH cx_root.
@@ -56,6 +53,16 @@ CLASS zcl_aib_http IMPLEMENTATION.
       CATCH cx_web_message_error.
         RETURN.
     ENDTRY.
+  ENDMETHOD.
+
+  METHOD create_invoker.
+    result = NEW zcl_aib_invoker( catalog    = NEW zcl_aib_catalog( )
+                                  authorizer = NEW zcl_aib_authorizer( )
+                                  factory    = NEW zcl_aib_factory( )
+                                  limiter    = NEW zcl_aib_limiter( )
+                                  audit      = NEW zcl_aib_audit( )
+                                  tx         = NEW zcl_aib_rap_tx( )
+                                  starter    = NEW zcl_aib_task_starter( ) ).
   ENDMETHOD.
 
   METHOD approval_page.

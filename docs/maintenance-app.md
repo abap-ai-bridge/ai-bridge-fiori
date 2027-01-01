@@ -130,6 +130,17 @@ See [Confirmation before a change](https://github.com/abap-ai-bridge/ai-bridge-b
 
 A table appears for every call. Choose it for tools whose result the person wants to see, not for tools that the AI only needs in between. See [Results as a table in the chat](https://github.com/abap-ai-bridge/ai-bridge-base#results-as-a-table-in-the-chat).
 
+### How the call runs
+
+*How the Call Runs* helps with tools that take long:
+
+| Value | Meaning |
+| --- | --- |
+| Directly, the client waits | the normal case |
+| In the background if the client can | the AI client gets a number at once and fetches the result later. Clients that cannot do that wait as before |
+
+See [Long calls in the background](https://github.com/abap-ai-bridge/ai-bridge-base#long-calls-in-the-background).
+
 ## Create a skill
 
 A skill tells the AI how to do one kind of work with the tools of a toolset: which tools it uses in which order, and what it must watch out for.
