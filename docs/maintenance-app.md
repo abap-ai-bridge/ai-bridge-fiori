@@ -90,6 +90,46 @@ The finished demo tool looks like this:
 
 A tool with its own code has its class in *Handler Class* and its key in *CDS View or Tool Key*. It has no fields. See [Tools with their own code](https://github.com/abap-ai-bridge/ai-bridge-base#tools-with-their-own-code).
 
+## Create tools from a service definition
+
+If there is a service definition for your data already, for example of a Fiori app, the app can create a tool for each of its views. Nothing is generated: you get the same tools as above, with the fields filled in.
+
+1. Open `Tool` and choose *Create from Service* above the list.
+2. Fill in the dialog:
+
+   | Field | Meaning |
+   | --- | --- |
+   | Toolset | must exist, all new tools belong to it |
+   | Service Definition | for example `ZUI_MY_ORDERS`, not the service binding |
+   | Only This Entity | name in the service or name of the view. Empty: all entities |
+   | Start of the Tool Names | empty: name of the toolset. `shop` and the entity `SalesOrder` become `shop_sales_order` |
+
+3. Confirm and choose *Go* to see the new tools. They are saved with status *Draft*, so no AI can call them yet.
+4. Open each tool, choose *Edit* and go through it as in [Create a tool on a CDS view](#create-a-tool-on-a-cds-view): improve the description, delete fields that the AI must not see, set the filters. Then release it. Delete the tools that you do not need.
+
+What the app fills in:
+
+| Value | Comes from |
+| --- | --- |
+| Name for the AI | name of the field in the view |
+| Description for the AI | label of view or field, in the language of your logon |
+| Mandatory filter | first key field |
+| Optional filter | the other key fields |
+| Leading Zeros | data type of the field |
+
+So an order tool finds one order, and an item tool finds all items of an order. For a search by other fields, change the roles. Numbers and UUIDs cannot be filters: a tool without another key field gets no mandatory filter, and you choose one before the release.
+
+The app skips an entity and tells you why:
+
+| Reason | What you can do |
+| --- | --- |
+| `no access control with #MANDATORY` | many views for apps have `#CHECK` or `#NOT_REQUIRED`. Change the view, or create your own view with an access control on top of it |
+| `a tool of this name exists already` | nothing is overwritten. Use another start for the names if you want a second tool |
+| `tool name longer than 40 characters` | use a shorter start for the names |
+| `view with parameters`, `custom entity`, `not a view` | no tool is possible at the moment |
+
+The tool reads the view and not the OData service. Logic of the service is missing: fields that are calculated by a class (virtual elements) are left out, and filters that the service adds do not apply. Later changes of the service definition do not change the tools. To get tools for new entities, run it again.
+
 ## Create an access point
 
 ![List with two servers and one process](images/access-point-list.png)

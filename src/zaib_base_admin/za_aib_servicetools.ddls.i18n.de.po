@@ -1,0 +1,27 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "AI Bridge: Input for Tools from a Service"
+msgstr "AI Bridge: Eingabe für Tools aus einem Service"
+
+msgid "Empty: name of the toolset"
+msgstr "Leer: Name des Toolsets"
+
+msgid "Empty: tools for all entities of the service"
+msgstr "Leer: Tools für alle Entitäten des Service"
+
+msgid "Only This Entity"
+msgstr "Nur diese Entität"
+
+msgid "Service Definition"
+msgstr "Service Definition"
+
+msgid "Start of the Tool Names"
+msgstr "Anfang der Tool-Namen"
+
+msgid "Toolset"
+msgstr "Toolset"

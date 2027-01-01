@@ -28,6 +28,9 @@ etag master LocalLastChangedAt
   // Only in a draft: on the active tool all fields of the view would be offered to the AI at once
   action ( features : instance, authorization : update ) addViewFields result [1] $self;
 
+  // Creates drafts only, so a person looks at every tool before an AI can call it
+  static action createFromService parameter ZA_AIB_ServiceTools result [0..*] $self;
+
   determination setDefaults on modify { create; }
   validation validateTool on save { create; update; }
   // Not in Prepare: only what is really saved belongs into a request

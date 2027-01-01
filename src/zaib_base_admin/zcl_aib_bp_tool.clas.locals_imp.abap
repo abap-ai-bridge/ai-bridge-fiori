@@ -15,6 +15,7 @@ CLASS lhc_tool DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS withdraw FOR MODIFY IMPORTING keys FOR ACTION tool~withdraw RESULT result.
     METHODS back_to_draft FOR MODIFY IMPORTING keys FOR ACTION tool~backtodraft RESULT result.
     METHODS add_view_fields FOR MODIFY IMPORTING keys FOR ACTION tool~addviewfields RESULT result.
+    METHODS create_from_service FOR MODIFY IMPORTING keys FOR ACTION tool~createfromservice RESULT result.
     METHODS set_defaults FOR DETERMINE ON MODIFY IMPORTING keys FOR tool~setdefaults.
     METHODS validate_tool FOR VALIDATE ON SAVE IMPORTING keys FOR tool~validatetool.
     METHODS record_changes FOR VALIDATE ON SAVE IMPORTING keys FOR tool~recordchanges.
@@ -26,13 +27,24 @@ CLASS lhc_tool DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING tool   TYPE zaib_tool
                 fields TYPE zcl_aib_tool_view=>tt_config
       RAISING   zcx_aib_tool.
+    "! Proposals with a problem if the name is taken already
+    METHODS propose
+      IMPORTING toolset       TYPE zaib_toolset-toolset
+                input         TYPE za_aib_servicetools
+      RETURNING VALUE(result) TYPE zcl_aib_service_tools=>tt_proposal
+      RAISING   zcx_aib_tool.
+    "! One text for each reason, with the names of the entities
+    METHODS skipped
+      IMPORTING proposals     TYPE zcl_aib_service_tools=>tt_proposal
+      RETURNING VALUE(result) TYPE string_table.
 ENDCLASS.
 CLASS lhc_tool IMPLEMENTATION.
   METHOD get_global_authorizations.
     DATA(allowed) = COND #( WHEN zcl_aib_admin=>may_maintain( ) = abap_true
                              AND zcl_aib_transport=>get( )->is_editable( 'ZAIB_TOOL' ) = abap_true
                             THEN if_abap_behv=>auth-allowed ELSE if_abap_behv=>auth-unauthorized ).
-    result = VALUE #( %create = allowed %update = allowed %delete = allowed %action-edit = allowed ).
+    result = VALUE #( %create = allowed %update = allowed %delete = allowed %action-edit = allowed
+                      %action-createfromservice = allowed ).
   ENDMETHOD.
 
   METHOD get_instance_authorizations.
@@ -152,6 +164,114 @@ CLASS lhc_tool IMPLEMENTATION.
       APPEND LINES OF create_reported-field TO reported-field.
       APPEND LINES OF create_failed-field TO failed-field.
       APPEND VALUE #( %tky = tool-%tky %param = tool ) TO result.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD create_from_service.
+    LOOP AT keys INTO DATA(key).
+      DATA(toolset) = CONV zaib_toolset-toolset( to_upper( condense( key-%param-toolset ) ) ).
+      TRY.
+          DATA(proposals) = propose( toolset = toolset input = key-%param ).
+        CATCH zcx_aib_tool INTO DATA(error).
+          APPEND VALUE #( %cid = key-%cid ) TO failed-tool.
+          APPEND VALUE #( %cid = key-%cid %msg = NEW zcx_aib_message( text = error->get_text( ) ) ) TO reported-tool.
+          CONTINUE.
+      ENDTRY.
+      LOOP AT skipped( proposals ) INTO DATA(text).
+        APPEND VALUE #( %cid = key-%cid
+                        %msg = NEW zcx_aib_message( severity = if_abap_behv_message=>severity-warning text = text ) )
+          TO reported-tool.
+      ENDLOOP.
+      DELETE proposals WHERE problem IS NOT INITIAL.
+      IF proposals IS INITIAL.
+        APPEND VALUE #( %cid = key-%cid ) TO failed-tool.
+        APPEND VALUE #( %cid = key-%cid %msg = NEW zcx_aib_message( text = `No tool was created.` ) ) TO reported-tool.
+        CONTINUE.
+      ENDIF.
+      " Class, status and maximum rows come from setDefaults
+      MODIFY ENTITIES OF zr_aib_tooltp IN LOCAL MODE
+        ENTITY tool CREATE FIELDS ( toolname toolset sourceview description )
+        WITH VALUE #( FOR new_tool IN proposals ( %cid        = new_tool-tool_name
+                                                  toolname    = new_tool-tool_name
+                                                  toolset     = toolset
+                                                  sourceview  = new_tool-source
+                                                  description = new_tool-description ) )
+        ENTITY tool CREATE BY \_field FIELDS ( fieldname fieldposition jsonname fieldrole isalpha fieldtext )
+        WITH VALUE #( FOR parent IN proposals INDEX INTO tool_index
+                      ( %cid_ref = parent-tool_name
+                        toolname = parent-tool_name
+                        %target  = VALUE #( FOR field IN parent-fields INDEX INTO field_index
+                                            ( %cid          = |{ tool_index }_{ field_index }|
+                                              fieldname     = field-field_name
+                                              fieldposition = field-pos
+                                              jsonname      = field-json_name
+                                              fieldrole     = field-role
+                                              isalpha       = field-is_alpha
+                                              fieldtext     = field-text ) ) ) )
+        FAILED DATA(create_failed) REPORTED DATA(create_reported).
+      APPEND LINES OF create_reported-tool TO reported-tool.
+      APPEND LINES OF create_reported-field TO reported-field.
+      IF create_failed-tool IS NOT INITIAL OR create_failed-field IS NOT INITIAL.
+        APPEND VALUE #( %cid = key-%cid ) TO failed-tool.
+        CONTINUE.
+      ENDIF.
+      APPEND VALUE #( %cid = key-%cid
+                      %msg = NEW zcx_aib_message(
+                        severity = if_abap_behv_message=>severity-information
+                        text     = |Created with status Draft: { lines( proposals ) }. Check each tool, then release it.| ) )
+        TO reported-tool.
+      READ ENTITIES OF zr_aib_tooltp IN LOCAL MODE
+        ENTITY tool ALL FIELDS WITH VALUE #( FOR created IN proposals ( toolname = created-tool_name ) )
+        RESULT DATA(tools).
+      result = VALUE #( BASE result FOR tool IN tools ( %cid = key-%cid %param = tool ) ).
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD propose.
+    DATA names TYPE SORTED TABLE OF zaib_tool-tool_name WITH UNIQUE KEY table_line.
+    IF toolset IS INITIAL.
+      RAISE EXCEPTION NEW zcx_aib_tool( message = `Toolset is mandatory.` ).
+    ENDIF.
+    SELECT SINGLE FROM zaib_toolset FIELDS @abap_true WHERE toolset = @toolset INTO @DATA(is_known).
+    IF is_known = abap_false.
+      RAISE EXCEPTION NEW zcx_aib_tool( message = |Toolset { toolset } does not exist.| ).
+    ENDIF.
+    IF zcl_aib_admin=>may_maintain( toolset ) = abap_false.
+      RAISE EXCEPTION NEW zcx_aib_tool( message = zcl_aib_admin=>not_allowed( toolset ) ).
+    ENDIF.
+    result = NEW zcl_aib_service_tools( )->propose(
+      service = input-servicedefinition
+      entity  = input-entityname
+      prefix  = COND string( WHEN input-toolprefix IS INITIAL THEN toolset ELSE input-toolprefix ) ).
+    LOOP AT result ASSIGNING FIELD-SYMBOL(<proposal>) WHERE problem IS INITIAL.
+      " Somebody may be working on a tool of this name that is not saved yet
+      SELECT FROM zaib_tool FIELDS tool_name WHERE tool_name = @<proposal>-tool_name
+        UNION SELECT FROM zaib_d_tool FIELDS toolname AS tool_name WHERE toolname = @<proposal>-tool_name
+        INTO TABLE @DATA(existing).
+      INSERT <proposal>-tool_name INTO TABLE names.
+      IF sy-subrc <> 0 OR existing IS NOT INITIAL.
+        <proposal>-problem = `a tool of this name exists already`.
+      ENDIF.
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD skipped.
+    LOOP AT proposals INTO DATA(proposal) WHERE problem IS NOT INITIAL
+        GROUP BY ( problem = proposal-problem ) INTO DATA(group).
+      DATA(text) = |Skipped, { group-problem }:|.
+      DATA(hidden) = 0.
+      LOOP AT GROUP group INTO DATA(member).
+        " A message has room for about 200 characters
+        IF strlen( text ) + strlen( member-entity ) > 160.
+          hidden = hidden + 1.
+        ELSE.
+          text = |{ text } { member-entity }|.
+        ENDIF.
+      ENDLOOP.
+      IF hidden > 0.
+        text = |{ text } and { hidden } more|.
+      ENDIF.
+      APPEND text TO result.
     ENDLOOP.
   ENDMETHOD.
 
