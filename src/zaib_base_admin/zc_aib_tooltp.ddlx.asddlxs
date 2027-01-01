@@ -39,16 +39,19 @@ annotate entity ZC_AIB_ToolTP with
          multiLineText: true }
   Description;
 
-  @EndUserText.label: 'CDS View or Tool Key'
-  @EndUserText.quickInfo: 'CDS view, or the key of the tool in its handler class'
+  // One field for the person: the kind is the meaning of the handler class
+  @EndUserText.label: 'Kind'
+  @EndUserText.quickInfo: 'For own code enter the name of your handler class'
+  @UI: { lineItem: [ { position: 35, importance: #HIGH } ],
+         identification: [ { position: 35 } ],
+         textArrangement: #TEXT_FIRST }
+  ClassName;
+
+  @EndUserText.label: 'Source'
+  @EndUserText.quickInfo: 'CDS view or entity. Own code: X stands for local class LCL_X'
   @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
          identification: [ { position: 40 } ] }
   SourceView;
-
-  @EndUserText.label: 'Handler Class'
-  @EndUserText.quickInfo: 'ZCL_AIB_TOOL_VIEW: CDS view, ZCL_AIB_TOOL_QUERY: custom entity'
-  @UI: { identification: [ { position: 50 } ] }
-  ClassName;
 
   @EndUserText.label: 'Maximum Rows'
   @UI: { identification: [ { position: 60 } ] }
@@ -85,6 +88,9 @@ annotate entity ZC_AIB_ToolTP with
 
   @UI.hidden: true
   QuerySource;
+
+  @UI.hidden: true
+  ToolKind;
 
   @UI.hidden: true
   StatusName;

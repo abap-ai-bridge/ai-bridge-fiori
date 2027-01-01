@@ -455,6 +455,7 @@ CLASS ltcl_service_tools DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHO
     METHODS names_and_labels FOR TESTING RAISING zcx_aib_tool.
     METHODS finds_entity_by_view FOR TESTING RAISING zcx_aib_tool.
     METHODS unprotected_view FOR TESTING RAISING zcx_aib_tool.
+    METHODS custom_entity FOR TESTING RAISING zcx_aib_tool.
     METHODS unknown_service FOR TESTING.
     METHODS unknown_entity FOR TESTING.
 ENDCLASS.
@@ -504,6 +505,13 @@ CLASS ltcl_service_tools IMPLEMENTATION.
     cl_abap_unit_assert=>assert_initial( proposal-problem ).
     cl_abap_unit_assert=>assert_char_cp( act = proposal-warning exp = `*##MANDATORY*` ).
     cl_abap_unit_assert=>assert_not_initial( proposal-fields ).
+  ENDMETHOD.
+  METHOD custom_entity.
+    DATA(proposal) = propose( `ToolSourceHelp` ).
+    cl_abap_unit_assert=>assert_initial( proposal-problem ).
+    cl_abap_unit_assert=>assert_equals( act = proposal-class_name exp = zcl_aib_tool_query=>class_name ).
+    cl_abap_unit_assert=>assert_char_cp( act = proposal-warning exp = `*ZCL_AIB_SOURCE_HELP*` ).
+    cl_abap_unit_assert=>assert_equals( act = proposal-fields[ field_name = 'SOURCENAME' ]-role exp = 'R' ).
   ENDMETHOD.
   METHOD unknown_service.
     TRY.
@@ -883,5 +891,42 @@ CLASS ltcl_lock IMPLEMENTATION.
     COMMIT ENTITIES RESPONSE OF zr_aib_locktp FAILED DATA(commit_failed).
     cl_abap_unit_assert=>assert_initial( commit_failed-objectlock ).
     cl_abap_unit_assert=>assert_false( tool_is_locked( ) ).
+  ENDMETHOD.
+ENDCLASS.
+
+CLASS ltcl_source_help DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
+  PRIVATE SECTION.
+    METHODS finds_tool_classes FOR TESTING.
+    METHODS finds_own_view FOR TESTING.
+ENDCLASS.
+CLASS ltcl_source_help IMPLEMENTATION.
+  METHOD finds_tool_classes.
+    DATA(code) = concat_lines_of( sep = |\n| table = VALUE string_table(
+      ( `"! CLASS lcl_comment DEFINITION INHERITING FROM zcl_aib_tool.` )
+      ( `CLASS lcl_rules DEFINITION FINAL.` )
+      ( `CLASS lcl_base DEFINITION ABSTRACT INHERITING FROM zcl_aib_tool.` )
+      ( `CLASS lcl_invoice_check DEFINITION DEFERRED.` )
+      ( `class lcl_invoice_check definition final` )
+      ( `  inheriting from zcl_aib_tool.` )
+      ( `CLASS lcl_invoice_check IMPLEMENTATION.` ) ) ).
+    cl_abap_unit_assert=>assert_equals( act = NEW zcl_aib_source_help( )->tool_keys( code )
+                                        exp = VALUE string_table( ( `INVOICE_CHECK` ) ) ).
+  ENDMETHOD.
+  METHOD finds_own_view.
+    " Without ai-bridge-fiori-onprem the views are invisible if they lie in the software component HOME
+    IF zcl_aib_service_reader=>get( )->service_definition( 'ZUI_AIB_ADMIN' )->exists( ) = abap_false.
+      RETURN.
+    ENDIF.
+    DATA(views) = zcl_aib_service_reader=>get( )->entity_names(
+      custom_entities = abap_false
+      names           = VALUE #( ( sign = 'I' option = 'CP' low = 'ZI_AIB_TOOL*' ) )
+      max_rows        = 100 ).
+    cl_abap_unit_assert=>assert_true( xsdbool( line_exists( views[ name = 'ZI_AIB_TOOLVH' ] ) ) ).
+    cl_abap_unit_assert=>assert_false( xsdbool( line_exists( views[ name = 'ZI_AIB_TOOLSOURCEVH' ] ) ) ).
+    DATA(entities) = zcl_aib_service_reader=>get( )->entity_names(
+      custom_entities = abap_true
+      names           = VALUE #( ( sign = 'I' option = 'CP' low = 'ZI_AIB_TOOL*' ) )
+      max_rows        = 100 ).
+    cl_abap_unit_assert=>assert_true( xsdbool( line_exists( entities[ name = 'ZI_AIB_TOOLSOURCEVH' ] ) ) ).
   ENDMETHOD.
 ENDCLASS.

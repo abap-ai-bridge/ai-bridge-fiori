@@ -13,6 +13,8 @@ define service ZUI_AIB_ADMIN {
   expose ZI_AIB_FilterKindVH as FilterKindHelp;
   expose ZI_AIB_AccessKindVH as AccessKindHelp;
   expose ZI_AIB_ToolVH       as ToolHelp;
+  expose ZI_AIB_ToolKind      as ToolKindHelp;
+  expose ZI_AIB_ToolSourceVH as ToolSourceHelp;
   expose ZI_AIB_LockKindVH   as LockKindHelp;
   expose ZI_AIB_LockObjectVH as LockObjectHelp;
   expose I_Language          as LanguageHelp;
