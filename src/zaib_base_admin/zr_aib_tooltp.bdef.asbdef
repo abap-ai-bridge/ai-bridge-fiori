@@ -19,6 +19,8 @@ etag master LocalLastChangedAt
   field ( mandatory : create, readonly : update ) ToolName;
   field ( mandatory ) Toolset, Description;
   field ( readonly ) Status, LastChangedBy, LastChangedAt, LocalLastChangedAt;
+  // Only confirmQueryClass writes them
+  field ( readonly ) QueryClass, QuerySource, ConfirmedBy, ConfirmedAt;
 
   // The status only changes here, so a tool cannot be released by accident
   action ( features : instance, authorization : update ) release result [1] $self;
@@ -27,6 +29,9 @@ etag master LocalLastChangedAt
   action ( features : instance, authorization : update ) backToDraft result [1] $self;
   // Only in a draft: on the active tool all fields of the view would be offered to the AI at once
   action ( features : instance, authorization : update ) addViewFields result [1] $self;
+
+  // A custom entity has no access control, only its class can check authorizations. A person answers for that.
+  action ( features : instance, authorization : update ) confirmQueryClass deep parameter ZA_AIB_QueryClass result [1] $self;
 
   // Creates drafts only, so a person looks at every tool before an AI can call it
   static action createFromService deep parameter ZA_AIB_ServiceTools result [0..*] $self;
@@ -62,6 +67,10 @@ etag master LocalLastChangedAt
       LastChangedBy      = last_changed_by;
       LastChangedAt      = last_changed_at;
       LocalLastChangedAt = local_last_changed_at;
+      QueryClass         = query_class;
+      QuerySource        = query_source;
+      ConfirmedBy        = confirmed_by;
+      ConfirmedAt        = confirmed_at;
     }
 }
 

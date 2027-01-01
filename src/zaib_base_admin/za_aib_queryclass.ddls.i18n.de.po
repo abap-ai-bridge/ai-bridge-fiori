@@ -1,0 +1,27 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "AI Bridge: Confirmation of a Query Class"
+msgstr "AI Bridge: Bestätigung einer Query-Klasse"
+
+msgid "Annotation ObjectModel.query.implementedBy of the custom entity"
+msgstr "Annotation ObjectModel.query.implementedBy der Custom Entity"
+
+msgid "It Checks Authorizations"
+msgstr "Sie prüft Berechtigungen"
+
+msgid "It Only Reads"
+msgstr "Sie liest nur"
+
+msgid "It changes no data and commits nothing"
+msgstr "Sie ändert keine Daten und löst kein Commit aus"
+
+msgid "Query Class"
+msgstr "Query-Klasse"
+
+msgid "The user only gets data that they may see"
+msgstr "Der Benutzer bekommt nur Daten, die er sehen darf"

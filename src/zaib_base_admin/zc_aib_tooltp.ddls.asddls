@@ -22,5 +22,9 @@ define root view entity ZC_AIB_ToolTP
       LastChangedBy,
       LastChangedAt,
       LocalLastChangedAt,
+      QueryClass,
+      QuerySource,
+      ConfirmedBy,
+      ConfirmedAt,
       _Field : redirected to composition child ZC_AIB_ToolFieldTP
 }

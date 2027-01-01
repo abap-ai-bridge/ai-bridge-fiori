@@ -9,6 +9,7 @@ Maintenance apps in Fiori and the HTTP entry point for the [ABAP AI Bridge](http
 | `ZAIB_BASE_ADMIN` | app for toolsets, tools, access points and locks |
 | `ZAIB_AGENT_ADMIN` | app for connections, models and process settings |
 | `ZAIB_RAP_TOOLS` | superclass for [writing tools on RAP business objects](#writing-tools-on-rap-business-objects), and the save with their error messages |
+| `ZAIB_QUERY_TOOLS` | handler `ZCL_AIB_TOOL_QUERY` for [reading tools on custom entities](docs/maintenance-app.md#create-a-tool-on-a-custom-entity) |
 | `ZAIB_MCP_HTTP` | HTTP entry point `ZCL_AIB_HTTP` for AI clients |
 
 All of them need ABAP for Cloud Development on release 2023: RAP with drafts, the transport API of SAP and the HTTP service. Older releases cannot activate them, that is why they are not in the tool base.
@@ -118,7 +119,9 @@ Calls, clients and tests are described in [ai-bridge-mcp](https://github.com/aba
 
 Needs Node.js 24, no SAP system: `npm ci`, then `npm run lint`. It checks the dependencies between the packages and ABAP Cloud, GitHub Actions runs it on every push.
 
-The tests in `ZCL_AIB_RAP_RESPONSE`, `ZCL_AIB_ADMIN_TEST`, `ZCL_AIB_TOOL_VIEW_TEST` and `ZCL_AIB_AGENT_ADMIN_TEST` need the system because of RAP and CDS.
+`test/stubs` has the signatures of SAP interfaces that abaplint does not know. They are never installed.
+
+The tests in `ZCL_AIB_RAP_RESPONSE`, `ZCL_AIB_TOOL_QUERY`, `ZCL_AIB_ADMIN_TEST`, `ZCL_AIB_TOOL_VIEW_TEST` and `ZCL_AIB_AGENT_ADMIN_TEST` need the system because of RAP and CDS.
 
 ## License
 

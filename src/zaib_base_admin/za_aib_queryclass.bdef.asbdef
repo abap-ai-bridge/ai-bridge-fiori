@@ -1,0 +1,10 @@
+abstract;
+strict ( 2 );
+// Only with a hierarchy the dialog knows which fields are mandatory
+with hierarchy;
+
+define behavior for ZA_AIB_QueryClass alias QueryClass
+with control
+{
+  field ( mandatory : execute ) QueryClass;
+}

@@ -18,6 +18,7 @@ annotate entity ZC_AIB_ToolTP with
                    { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
          identification: [ { position: 10 },
                          { type: #FOR_ACTION, dataAction: 'addViewFields', label: 'Add Fields of the View' },
+                         { type: #FOR_ACTION, dataAction: 'confirmQueryClass', label: 'Confirm Query Class' },
                          { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
                          { type: #FOR_ACTION, dataAction: 'deprecate', label: 'Deprecate' },
                          { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
@@ -45,7 +46,7 @@ annotate entity ZC_AIB_ToolTP with
   SourceView;
 
   @EndUserText.label: 'Handler Class'
-  @EndUserText.quickInfo: 'ZCL_AIB_TOOL_VIEW reads a CDS view'
+  @EndUserText.quickInfo: 'ZCL_AIB_TOOL_VIEW: CDS view, ZCL_AIB_TOOL_QUERY: custom entity'
   @UI: { identification: [ { position: 50 } ] }
   ClassName;
 
@@ -68,6 +69,22 @@ annotate entity ZC_AIB_ToolTP with
   @UI: { lineItem: [ { position: 60, importance: #HIGH } ],
          identification: [ { position: 90 } ] }
   LastChangedAt;
+
+  @EndUserText.label: 'Confirmed Query Class'
+  @EndUserText.quickInfo: 'For custom entities: checks authorizations and only reads'
+  @UI: { identification: [ { position: 100 } ] }
+  QueryClass;
+
+  @EndUserText.label: 'Confirmed By'
+  @UI: { identification: [ { position: 110 } ] }
+  ConfirmedBy;
+
+  @EndUserText.label: 'Confirmed On'
+  @UI: { identification: [ { position: 120 } ] }
+  ConfirmedAt;
+
+  @UI.hidden: true
+  QuerySource;
 
   @UI.hidden: true
   StatusName;

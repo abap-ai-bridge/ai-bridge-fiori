@@ -22,6 +22,10 @@
       "url": "https://github.com/abap-ai-bridge/ai-bridge-agent",
       "folder": "/deps-agent",
       "files": "/src/zaib_agent_core/**/*.*"
+    },
+    {
+      "folder": "/test/stubs",
+      "files": "/*.*"
     }
   ],
   "syntax": {
