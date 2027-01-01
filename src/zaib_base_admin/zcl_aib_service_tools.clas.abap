@@ -32,7 +32,9 @@ CLASS zcl_aib_service_tools DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS json_name
       IMPORTING name          TYPE csequence
       RETURNING VALUE(result) TYPE string.
+    METHODS constructor.
   PRIVATE SECTION.
+    DATA reader TYPE REF TO zcl_aib_service_reader.
     CONSTANTS max_name_length TYPE i VALUE 40.
     METHODS propose_tool
       IMPORTING view          TYPE csequence
@@ -53,10 +55,15 @@ CLASS zcl_aib_service_tools DEFINITION PUBLIC FINAL CREATE PUBLIC.
       RETURNING VALUE(result) TYPE string.
 ENDCLASS.
 CLASS zcl_aib_service_tools IMPLEMENTATION.
+  METHOD constructor.
+    reader = zcl_aib_service_reader=>get( ).
+  ENDMETHOD.
+
   METHOD propose.
-    DATA(definition) = xco_cp_abap_repository=>object->srvd->for( CONV #( to_upper( condense( service ) ) ) ).
+    DATA(definition) = reader->service_definition( to_upper( condense( service ) ) ).
     IF service IS INITIAL OR definition->exists( ) = abap_false.
-      RAISE EXCEPTION NEW zcx_aib_tool( message = |Service definition { service } not found.| ).
+      RAISE EXCEPTION NEW zcx_aib_tool( message = |Service definition { service } not found. |
+        && `Without ai-bridge-onprem only objects of software components for ABAP Cloud are visible.` ).
     ENDIF.
     DATA(wanted) = to_upper( condense( entity ) ).
     LOOP AT definition->exposures->all->get( ) INTO DATA(exposure).
@@ -107,8 +114,8 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
       RETURN.
     ENDIF.
     " Only a start: the AI chooses the tool by this text, so a person should improve it
-    DATA(title) = label( xco_cp_cds=>entity( CONV #( view ) ) ).
-    result-description = |Reads { COND #( WHEN title IS INITIAL THEN entity ELSE title ) }|.
+    DATA(title) = label( reader->entity( view ) ).
+    result-description = |Reads { COND string( WHEN title IS INITIAL THEN entity ELSE title ) }|.
     READ TABLE result-fields INTO DATA(filter) WITH KEY role = 'R'.
     IF sy-subrc = 0.
       result-description = |{ result-description } by { filter-json_name }|.
@@ -116,14 +123,14 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD why_not.
-    DATA(type) = xco_cp_cds=>entity( CONV #( view ) )->get_data_definition( )->get_type( )->value.
+    DATA(type) = reader->entity( view )->get_data_definition( )->get_type( )->value.
     CASE type.
       WHEN xco_cp_data_definition=>type->custom_entity->value.
         result = `custom entity, not supported yet`.
       WHEN xco_cp_data_definition=>type->view_entity->value.
-        DATA(parameters) = xco_cp_cds=>view_entity( CONV #( view ) )->parameters->all->get( ).
+        DATA(parameters) = reader->view_entity( view )->parameters->all->get( ).
       WHEN xco_cp_data_definition=>type->view->value.
-        parameters = xco_cp_cds=>view( CONV #( view ) )->parameters->all->get( ).
+        parameters = reader->view( view )->parameters->all->get( ).
       WHEN xco_cp_data_definition=>type->projection_view->value.
         CLEAR parameters.
       WHEN OTHERS.
@@ -148,7 +155,7 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
     ENDIF.
     DATA(components) = CAST cl_abap_structdescr( type_descr )->get_components( ).
     DATA(role) = `R`.
-    LOOP AT xco_cp_cds=>entity( CONV #( view ) )->fields->all->get( ) INTO DATA(field).
+    LOOP AT reader->entity( view )->fields->all->get( ) INTO DATA(field).
       DATA(field_name) = to_upper( field->name ).
       READ TABLE result ASSIGNING FIELD-SYMBOL(<proposal>) WITH KEY field_name = field_name.
       IF sy-subrc <> 0.
@@ -182,7 +189,7 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
 
   METHOD label.
     TRY.
-        DATA(annotation) = xco_cp_cds=>annotations->aggregated->of( target )->pick( 'ENDUSERTEXT.LABEL' ).
+        DATA(annotation) = reader->annotations( target )->pick( 'ENDUSERTEXT.LABEL' ).
         IF annotation IS BOUND.
           annotation->get_value( )->write_to( REF #( result ) ).
         ENDIF.
@@ -190,5 +197,8 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
         " A missing label must not stop the wizard
         CLEAR result.
     ENDTRY.
+    IF result CO ` 0`.
+      CLEAR result. " XCO returns 0 for some fields without a label
+    ENDIF.
   ENDMETHOD.
 ENDCLASS.

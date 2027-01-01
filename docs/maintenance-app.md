@@ -92,6 +92,8 @@ A tool with its own code has its class in *Handler Class* and its key in *CDS Vi
 
 ## Create tools from a service definition
 
+**On premise you also need [ai-bridge-onprem](https://github.com/abap-ai-bridge/ai-bridge-onprem)** with its package `ZAIB_ADMIN_ONPREM`. Without it the app only finds service definitions in software components for ABAP Cloud, such as `ZLOCAL`. Services in normal customer packages (software component `HOME`) and services of SAP are then `not found`.
+
 If there is a service definition for your data already, for example of a Fiori app, the app can create a tool for each of its views. Nothing is generated: you get the same tools as above, with the fields filled in.
 
 1. Open `Tool` and choose *Create from Service* above the list.
