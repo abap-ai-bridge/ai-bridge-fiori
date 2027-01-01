@@ -7,6 +7,7 @@ define root view entity ZR_AIB_ToolTP
   association [0..1] to ZR_AIB_ToolsetTP   as _Toolset on $projection.Toolset = _Toolset.Toolset
   association [0..1] to ZI_AIB_StatusVH    as _Status  on $projection.Status = _Status.Status
   association [0..1] to ZI_AIB_ToolKind    as _Kind    on $projection.ClassName = _Kind.ClassName
+  association [0..1] to ZI_AIB_ConfirmationVH as _Confirmation on $projection.Confirmation = _Confirmation.Confirmation
 {
   key tool_name             as ToolName,
       toolset               as Toolset,
@@ -14,6 +15,7 @@ define root view entity ZR_AIB_ToolTP
       source                as SourceView,
       status                as Status,
       max_rows              as MaxRows,
+      confirmation          as Confirmation,
       description           as Description,
       @Semantics.user.lastChangedBy: true
       last_changed_by       as LastChangedBy,
@@ -30,5 +32,6 @@ define root view entity ZR_AIB_ToolTP
       _Field,
       _Toolset,
       _Status,
-      _Kind
+      _Kind,
+      _Confirmation
 }

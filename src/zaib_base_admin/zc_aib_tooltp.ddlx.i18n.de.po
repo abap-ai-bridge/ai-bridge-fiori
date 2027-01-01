@@ -5,8 +5,14 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "A person must agree before the tool runs. Only matters for tools that change data"
+msgstr "Ein Mensch muss zustimmen, bevor das Tool läuft. Nur wichtig für Tools, die Daten ändern"
+
 msgid "Add Fields of the View"
 msgstr "Felder des Views hinzufügen"
+
+msgid "Ask Before a Change"
+msgstr "Vor Änderung fragen"
 
 msgid "Back to Draft"
 msgstr "Zurück zu Entwurf"

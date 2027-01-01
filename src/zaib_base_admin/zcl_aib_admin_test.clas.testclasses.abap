@@ -53,6 +53,10 @@ CLASS ltcl_tool DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS commit RETURNING VALUE(result) TYPE string.
     METHODS released_tool.
     METHODS status_in_db RETURNING VALUE(result) TYPE zaib_tool-status.
+    METHODS change_confirmation
+      IMPORTING confirmation  TYPE zaib_tool-confirmation
+      RETURNING VALUE(result) TYPE string.
+    METHODS confirmation FOR TESTING.
     METHODS created_tool_answers FOR TESTING RAISING zcx_aib_tool.
     METHODS starts_as_draft FOR TESTING.
     METHODS release_needs_mandatory_filter FOR TESTING.
@@ -189,6 +193,22 @@ CLASS ltcl_tool IMPLEMENTATION.
     SELECT SINGLE FROM zaib_tool FIELDS status WHERE tool_name = 'test_orders' INTO @result.
   ENDMETHOD.
 
+  METHOD change_confirmation.
+    MODIFY ENTITIES OF zr_aib_tooltp
+      ENTITY tool UPDATE FIELDS ( confirmation )
+      WITH VALUE #( ( toolname = 'test_orders' confirmation = confirmation ) )
+      FAILED DATA(failed).
+    cl_abap_unit_assert=>assert_initial( failed-tool ).
+    result = commit( ).
+  ENDMETHOD.
+  METHOD confirmation.
+    create_tool( ).
+    cl_abap_unit_assert=>assert_initial( commit( ) ).
+    cl_abap_unit_assert=>assert_initial( change_confirmation( zif_aib_catalog=>confirmation-mandatory ) ).
+    cl_abap_unit_assert=>assert_not_initial( change_confirmation( 'X' ) ).
+    SELECT SINGLE FROM zaib_tool FIELDS confirmation WHERE tool_name = 'test_orders' INTO @DATA(saved).
+    cl_abap_unit_assert=>assert_equals( act = saved exp = zif_aib_catalog=>confirmation-mandatory ).
+  ENDMETHOD.
   METHOD created_tool_answers.
     released_tool( ).
     INSERT zaib_access FROM @( VALUE #( access_id = 'TEST' status = 'R' langu = 'E' ) ).

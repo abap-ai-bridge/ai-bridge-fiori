@@ -105,6 +105,18 @@ Without [ai-bridge-fiori-onprem](https://github.com/abap-ai-bridge/ai-bridge-fio
 
 A tool with its own code has no fields. See [Tools with their own code](https://github.com/abap-ai-bridge/ai-bridge-base#tools-with-their-own-code).
 
+### Ask before a change
+
+*Ask Before a Change* matters for tools that change data. The person in front of the AI client is asked before the tool runs:
+
+| Value | Meaning |
+| --- | --- |
+| If the client can ask | otherwise the tool runs without a question |
+| Always, otherwise do not run | recommended for deleting and for releases. Clients that cannot ask cannot use the tool |
+| Never | nobody is asked |
+
+See [Confirmation before a change](https://github.com/abap-ai-bridge/ai-bridge-base#confirmation-before-a-change).
+
 ## Create a tool on a custom entity
 
 A custom entity has no data of its own: an ABAP class, the query class, delivers the rows. An access control (DCL) is not possible. So nobody but the class can check what a user may see, and the app cannot find out whether it does. **A person has to look at the class and confirm it**, otherwise the tool can neither be released nor called.
