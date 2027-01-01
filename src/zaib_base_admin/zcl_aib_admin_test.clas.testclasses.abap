@@ -82,6 +82,10 @@ CLASS ltcl_tool DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS service_tool_can_be_released FOR TESTING.
     METHODS service_needs_toolset FOR TESTING.
     METHODS service_unprotected_entity FOR TESTING.
+    METHODS query_tool.
+    METHODS query_needs_confirmation FOR TESTING.
+    METHODS query_class_must_exist FOR TESTING.
+    METHODS view_has_no_query_class FOR TESTING.
 ENDCLASS.
 CLASS ltcl_tool IMPLEMENTATION.
   METHOD class_setup.
@@ -387,6 +391,40 @@ CLASS ltcl_tool IMPLEMENTATION.
       ENTITY tool EXECUTE release FROM VALUE #( ( toolname = 'test_field' ) ) FAILED DATA(failed).
     cl_abap_unit_assert=>assert_initial( failed-tool ).
     cl_abap_unit_assert=>assert_initial( commit( ) ).
+  ENDMETHOD.
+  METHOD query_tool.
+    create_tool( ).
+    set_role( 'R' ).
+    MODIFY ENTITIES OF zr_aib_tooltp
+      ENTITY tool UPDATE FIELDS ( classname )
+      WITH VALUE #( ( toolname = 'test_orders' classname = zcl_aib_tool_query=>class_name ) ) FAILED DATA(failed).
+    cl_abap_unit_assert=>assert_initial( failed-tool ).
+  ENDMETHOD.
+  METHOD query_needs_confirmation.
+    query_tool( ).
+    release( ).
+    cl_abap_unit_assert=>assert_char_cp( act = commit( ) exp = `Confirm the query class of*` ).
+  ENDMETHOD.
+  METHOD query_class_must_exist.
+    " The source of the test tool is a view, so there is no class that could be confirmed
+    query_tool( ).
+    MODIFY ENTITIES OF zr_aib_tooltp
+      ENTITY tool EXECUTE confirmqueryclass
+      FROM VALUE #( ( toolname = 'test_orders'
+                      %param   = VALUE #( queryclass           = 'ZCL_AIB_NONE'
+                                          checksauthorizations = abap_true
+                                          onlyreads            = abap_true
+                                          %control             = VALUE #( queryclass           = if_abap_behv=>mk-on
+                                                                          checksauthorizations = if_abap_behv=>mk-on
+                                                                          onlyreads            = if_abap_behv=>mk-on ) ) ) )
+      FAILED DATA(failed) REPORTED DATA(reported).
+    cl_abap_unit_assert=>assert_not_initial( failed-tool ).
+    cl_abap_unit_assert=>assert_char_cp( act = reported-tool[ 1 ]-%msg->if_message~get_text( )
+                                         exp = `No query class found*` ).
+  ENDMETHOD.
+  METHOD view_has_no_query_class.
+    cl_abap_unit_assert=>assert_initial( zcl_aib_service_reader=>get( )->query_class( 'ZI_AIB_ToolVH' ) ).
+    cl_abap_unit_assert=>assert_initial( zcl_aib_service_reader=>get( )->query_class( 'ZAIB_NOT_THERE' ) ).
   ENDMETHOD.
   METHOD service_needs_toolset.
     create_from_service( EXPORTING toolset = 'NONE' IMPORTING has_failed = DATA(has_failed) text = DATA(text) ).

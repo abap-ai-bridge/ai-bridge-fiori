@@ -21,6 +21,11 @@ define root view entity ZR_AIB_ToolTP
       cast( last_changed_at as abp_lastchange_tstmpl preserving type ) as LastChangedAt,
       @Semantics.systemDateTime.localInstanceLastChangedAt: true
       cast( local_last_changed_at as abp_locinst_lastchange_tstmpl preserving type ) as LocalLastChangedAt,
+      // Only for custom entities: who confirmed which class for which entity
+      query_class           as QueryClass,
+      query_source          as QuerySource,
+      confirmed_by          as ConfirmedBy,
+      cast( confirmed_at as abp_lastchange_tstmpl preserving type ) as ConfirmedAt,
       _Field,
       _Toolset,
       _Status
