@@ -1,5 +1,6 @@
 "! HTTP entry point for ABAP Cloud. Handler class of the HTTP service ZAIB_MCP.
 "! Address: .../zaib_mcp/<access point>, e.g. .../zaib_mcp/demo
+"! .../zaib_mcp/<access point>/approve/<question> is the page on which a person approves a change.
 CLASS zcl_aib_http DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     INTERFACES if_http_service_extension.
@@ -7,6 +8,11 @@ CLASS zcl_aib_http DEFINITION PUBLIC FINAL CREATE PUBLIC.
     METHODS read_request
       IMPORTING request       TYPE REF TO if_web_http_request
       RETURNING VALUE(result) TYPE zcl_aib_mcp_protocol=>ty_request
+      RAISING   cx_web_message_error.
+    METHODS approval_page
+      IMPORTING request       TYPE REF TO if_web_http_request
+                response      TYPE REF TO if_web_http_response
+                question_id   TYPE string
       RAISING   cx_web_message_error.
     METHODS access_id
       IMPORTING request       TYPE REF TO if_web_http_request
@@ -19,6 +25,11 @@ ENDCLASS.
 CLASS zcl_aib_http IMPLEMENTATION.
   METHOD if_http_service_extension~handle_request.
     TRY.
+        DATA(question_id) = zcl_aib_approval_page=>question_id( request->get_header_field( `~path_info` ) ).
+        IF question_id IS NOT INITIAL.
+          approval_page( request = request response = response question_id = question_id ).
+          RETURN.
+        ENDIF.
         DATA(mcp_request) = read_request( request ).
         DATA(invoker) = NEW zcl_aib_invoker( catalog    = NEW zcl_aib_catalog( )
                                              authorizer = NEW zcl_aib_authorizer( )
@@ -47,10 +58,26 @@ CLASS zcl_aib_http IMPLEMENTATION.
     ENDTRY.
   ENDMETHOD.
 
+  METHOD approval_page.
+    DATA(page) = NEW zcl_aib_approval_page( NEW zcl_aib_rap_tx( ) )->handle(
+      question_id = question_id
+      request     = VALUE #( http_method   = request->get_method( )
+                             origin        = request->get_header_field( `origin` )
+                             host          = request->get_header_field( `host` )
+                             authorization = request->get_header_field( `authorization` )
+                             body          = request->get_binary( ) ) ).
+    response->set_status( page-status ).
+    LOOP AT page-headers INTO DATA(header).
+      response->set_header_field( i_name = header-name i_value = header-value ).
+    ENDLOOP.
+    response->set_text( page-html ).
+  ENDMETHOD.
+
   METHOD read_request.
     result = VALUE #( http_method  = request->get_method( )
                       origin       = request->get_header_field( `origin` )
                       host         = request->get_header_field( `host` )
+                      path         = request->get_header_field( `~path` )
                       content_type = request->get_header_field( `content-type` )
                       version      = request->get_header_field( `mcp-protocol-version` )
                       mcp_method   = request->get_header_field( `mcp-method` )

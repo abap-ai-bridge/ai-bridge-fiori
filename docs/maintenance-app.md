@@ -114,6 +114,7 @@ A tool with its own code has no fields. See [Tools with their own code](https://
 | --- | --- |
 | If the client can ask | otherwise the tool runs without a question |
 | Always, otherwise do not run | recommended for deleting and for releases. Clients that cannot ask cannot use the tool |
+| Always, approval on a page in SAP | the person gets a link and agrees in SAP. Works with every client, but the person must be able to open the SAP system in the browser |
 | Never | nobody is asked |
 
 See [Confirmation before a change](https://github.com/abap-ai-bridge/ai-bridge-base#confirmation-before-a-change).
