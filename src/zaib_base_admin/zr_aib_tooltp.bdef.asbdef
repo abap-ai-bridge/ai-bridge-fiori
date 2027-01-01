@@ -103,5 +103,7 @@ etag dependent by _Tool
       IsAlpha       = is_alpha;
       FilterKind    = filter_kind;
       FieldText     = text;
+      Protection    = protection;
+      ProtectionType = protection_type;
     }
 }

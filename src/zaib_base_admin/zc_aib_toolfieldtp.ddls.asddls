@@ -18,5 +18,10 @@ define view entity ZC_AIB_ToolFieldTP
       FilterKind,
       _FilterKind.FilterKindName as FilterKindName,
       FieldText,
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_ProtectionVH', element: 'Protection' } }]
+      @ObjectModel.text.element: ['ProtectionName']
+      Protection,
+      _Protection.ProtectionName as ProtectionName,
+      ProtectionType,
       _Tool : redirected to parent ZC_AIB_ToolTP
 }

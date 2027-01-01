@@ -46,6 +46,7 @@ etag master LocalLastChangedAt
       Description        = description;
       LogSap             = log_sap;
       LogEdge            = log_edge;
+      IsProtected        = is_protected;
       LastChangedBy      = last_changed_by;
       LastChangedAt      = last_changed_at;
       LocalLastChangedAt = local_last_changed_at;

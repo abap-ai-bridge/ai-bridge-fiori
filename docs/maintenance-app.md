@@ -80,6 +80,7 @@ The view needs an access control (DCL) and `@AccessControl.authorizationCheck: #
    | Filter | *One value*, *Range (From and To)* or *List of values* |
    | Leading Zeros | adds and removes leading zeros, for example of customer numbers |
    | Description for the AI | meaning of the field |
+   | Data Protection, Placeholder Type | only matter if the toolset has [data protection](#data-protection) |
 
 5. Give at least one field the role *Mandatory filter*. Without one the tool cannot be released, so that nobody can read the whole view.
 6. Save and choose *Release*. The app now checks view, access control and fields. Every later change of a released tool is checked again.
@@ -136,7 +137,7 @@ What the tool does with the class:
 | Fields | only the fields of the tool reach the AI, whatever the class returns |
 | Sorting, search, totals, aggregation | not requested |
 | Entities with parameters | not supported |
-| Errors | the text of an exception of the class goes to the AI |
+| Errors | the text of an exception of the class goes to the AI, except with [data protection](#data-protection) |
 
 An example is in [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo/blob/main/docs/custom-entity.md).
 
@@ -250,6 +251,31 @@ The access point wins over its toolsets. A change works from the next call on. D
 
 *Log at the Edge* has the same values. It is meant for the [edge](https://github.com/abap-ai-bridge/ai-bridge-edge), an MCP server in front of SAP with its own log. *Not set* at both means there: the setting of the edge counts. A change reaches the edge after five minutes at the latest. Without an edge the field has no effect.
 
+## Data protection
+
+A toolset can hide real values from the AI. It is off by default, and nothing changes as long as it is off. **It has not run in an SAP system yet.**
+
+With *Data Protection* at the toolset the AI gets placeholders such as `CUSTOMER_K7M2QX` and works with them. The person gets the answer with the real values. You decide for each field of a tool what the AI sees, in the column *Data Protection*:
+
+| Value | The AI sees | Use it for |
+| --- | --- | --- |
+| Real value | everything | status, currency, material group |
+| Placeholder | a placeholder. Enter a *Placeholder Type* in capital letters, for example `CUSTOMER` | customer number |
+| Name, only for the person | nothing. The person sees the name next to the number. Enter the same *Placeholder Type* as at the number | customer name |
+| Roughly | year and month, the first two digits, or the first two characters | date, amount, postal code |
+| Hidden | nothing | phone number |
+| Not decided | the tool is not offered | |
+
+Do it in this order:
+
+1. Maintain *Data Protection* for the fields of all released tools of the toolset.
+2. Open the toolset, switch *Data Protection* on and save. If something is missing, the app names the tool and the field and saves nothing.
+
+- **AI clients that call in do not see the tools of such a toolset any more.** So far only [ai-bridge-agent](https://github.com/abap-ai-bridge/ai-bridge-agent#placeholders-instead-of-real-data) works with placeholders. Create a toolset of its own if clients still need the tools.
+- Tools with their own code and writing tools are only possible if their class supports it, see [ai-bridge-base](https://github.com/abap-ai-bridge/ai-bridge-base#data-protection).
+- Use the same placeholder type for the same thing in all tools.
+- Filters on fields that are hidden, rough or a name disappear, and so do ranges on placeholders.
+
 ## Transport requests
 
 Toolsets, tools with their fields, and access points with their assignments are customizing. Change and release them in the development system and transport them. What happens when you save depends on the client setting in transaction SCC4:
@@ -312,6 +338,7 @@ Lock the smallest thing that solves the problem. Locking a toolset stops its too
 | *Delete* is not available | The status is not Draft. Or a toolset still has tools or is assigned to an access point, or a tool is assigned to a process |
 | `No mandatory filter configured.` | Give at least one field the role *Mandatory filter* |
 | `... needs an access control and authorizationCheck #MANDATORY.` | Change the CDS view, then release the tool again |
+| `Data protection is not possible yet, tool ...` | The text names tool and field. Maintain the field or set the tool back to Draft, see [Data protection](#data-protection) |
 | `Confirm the query class of ... first.` | The tool reads a custom entity, see [Create a tool on a custom entity](#create-a-tool-on-a-custom-entity). Appears again if the entity got another class |
 | `No query class found for ...` | It is no custom entity, or the app does not see it: for objects outside of ABAP Cloud you need [ai-bridge-fiori-onprem](https://github.com/abap-ai-bridge/ai-bridge-fiori-onprem) |
 | *Confirm Query Class* is not available | the kind is not *Custom Entity*, or it is not saved yet |

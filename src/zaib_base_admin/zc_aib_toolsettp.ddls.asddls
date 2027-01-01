@@ -23,6 +23,7 @@ define root view entity ZC_AIB_ToolsetTP
       @ObjectModel.text.element: ['LogEdgeName']
       LogEdge,
       _LogEdge.LogLevelName as LogEdgeName,
+      IsProtected,
       LastChangedBy,
       LastChangedAt,
       LocalLastChangedAt

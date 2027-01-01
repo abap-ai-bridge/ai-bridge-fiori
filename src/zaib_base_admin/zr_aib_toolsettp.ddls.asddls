@@ -13,6 +13,7 @@ define root view entity ZR_AIB_ToolsetTP
       description           as Description,
       log_sap               as LogSap,
       log_edge              as LogEdge,
+      cast( is_protected as abap_boolean preserving type ) as IsProtected,
       @Semantics.user.lastChangedBy: true
       last_changed_by       as LastChangedBy,
       // Only with this type the service shows a date and time and not a decimal number

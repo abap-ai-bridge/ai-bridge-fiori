@@ -8,6 +8,9 @@ msgstr ""
 msgid "Adds and removes leading zeros, for example of customer numbers"
 msgstr "Ergänzt und entfernt führende Nullen, zum Beispiel bei Kundennummern"
 
+msgid "Data Protection"
+msgstr "Datenschutz"
+
 msgid "Description for the AI"
 msgstr "Beschreibung für die KI"
 
@@ -23,14 +26,23 @@ msgstr "Felder"
 msgid "Filter"
 msgstr "Filter"
 
+msgid "For example CUSTOMER. The same thing has the same type in all tools"
+msgstr "Zum Beispiel CUSTOMER. Dasselbe hat in allen Tools denselben Typ"
+
 msgid "Leading Zeros"
 msgstr "Führende Nullen"
 
 msgid "Name for the AI"
 msgstr "Name für die KI"
 
+msgid "Placeholder Type"
+msgstr "Platzhalter-Typ"
+
 msgid "Position"
 msgstr "Position"
 
 msgid "Role"
 msgstr "Rolle"
+
+msgid "What the AI sees of this field if the toolset has data protection"
+msgstr "Was die KI von diesem Feld sieht, wenn das Toolset Datenschutz hat"

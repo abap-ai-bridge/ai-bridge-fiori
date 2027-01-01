@@ -14,6 +14,9 @@ msgstr "Geändert von"
 msgid "Changed On"
 msgstr "Geändert am"
 
+msgid "Data Protection"
+msgstr "Datenschutz"
+
 msgid "Deprecate"
 msgstr "Als veraltet kennzeichnen"
 
@@ -40,6 +43,9 @@ msgstr "Verantwortlich"
 
 msgid "Status"
 msgstr "Status"
+
+msgid "The AI gets placeholders instead of real values. MCP clients do not see these tools"
+msgstr "Die KI bekommt Platzhalter statt echter Werte. MCP-Clients sehen diese Tools nicht"
 
 msgid "Toolset"
 msgstr "Toolset"
