@@ -346,7 +346,13 @@ CLASS ltcl_tool IMPLEMENTATION.
     ENDIF.
     MODIFY ENTITIES OF zr_aib_tooltp
       ENTITY tool EXECUTE createfromservice
-      FROM VALUE #( ( %cid = 'S' %param = VALUE #( toolset = toolset servicedefinition = service entityname = entity ) ) )
+      FROM VALUE #( ( %cid   = 'S'
+                      %param = VALUE #( toolset           = toolset
+                                        servicedefinition = service
+                                        entityname        = entity
+                                        %control          = VALUE #( toolset           = if_abap_behv=>mk-on
+                                                                     servicedefinition = if_abap_behv=>mk-on
+                                                                     entityname        = if_abap_behv=>mk-on ) ) ) )
       FAILED DATA(failed) REPORTED DATA(reported).
     has_failed = xsdbool( failed-tool IS NOT INITIAL ).
     LOOP AT reported-tool INTO DATA(message) WHERE %msg IS BOUND.

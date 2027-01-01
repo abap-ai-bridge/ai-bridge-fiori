@@ -106,9 +106,18 @@ If there is a service definition for your data already, for example of a Fiori a
    | Only This Entity | name in the service or name of the view. Empty: all entities |
    | Start of the Tool Names | empty: name of the toolset. `shop` and the entity `SalesOrder` become `shop_sales_order` |
 
+   ![Dialog Create from Service with toolset, service definition, entity and start of the tool names](images/tool-from-service-dialog.png)
+
 3. Confirm. If the app has a warning, it shows it and asks once more, nothing is saved until you agree. Then it shows the transport request.
+
+   ![Warning that a tool cannot be released without an access control with #MANDATORY](images/tool-from-service-warning.png)
+
 4. Choose *Go* to see the new tools. The list does not refresh itself. They have the status *Draft*, so no AI can call them yet.
 5. Open each tool, choose *Edit* and go through it as in [Create a tool on a CDS view](#create-a-tool-on-a-cds-view): improve the description, delete fields that the AI must not see, set the filters. Then release it. Delete the tools that you do not need.
+
+The new tool for the bookings of SAP's flight service:
+
+![Draft shop_booking with 13 fields, travelID is the mandatory filter and bookingID an optional one](images/tool-from-service-draft.png)
 
 What the app fills in:
 
