@@ -82,7 +82,7 @@ The labels are in English and German, the language of the logon decides. For all
 
 The HTTP service `ZAIB_MCP` is part of the repository. Its import into a new system is not tested yet. If it is missing after the installation, create it by hand: in ADT, package `ZAIB_MCP_HTTP`, HTTP service `ZAIB_MCP` with handler class `ZCL_AIB_HTTP`. On-premise also open the service in ADT and press **Publish Locally**. The service has no node in `SICF`. If calls end with `403 Service cannot be reached`, enable it in transaction `UCON_HTTP_SERVICES`.
 
-The address is `https://<host>:<port>/sap/bc/http/sap/zaib_mcp/<access point>`, for example `demo` for the order demo of [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo). The demo is a separate repository, and the calls in `test/` need it.
+The address is `https://<host>:<port>/sap/bc/http/sap/zaib_mcp/<access point>`, for example `demo` for the order demo of [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo). The demo is a separate repository.
 
 If ADT generated its own handler class while creating the service, enter `ZCL_AIB_HTTP` instead. The generated class is empty and answers every call with an empty body.
 
