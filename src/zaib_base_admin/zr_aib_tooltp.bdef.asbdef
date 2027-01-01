@@ -44,6 +44,8 @@ etag master LocalLastChangedAt
   side effects
   {
     action addViewFields affects entity _Field;
+    // touchTool gives the tool a new etag, without it the app cannot save. Only a field that the page shows is read again
+    entity _Field affects field LastChangedAt;
   }
 
   draft action Resume;
@@ -92,19 +94,6 @@ etag dependent by _Tool
   determination setPosition on modify { create; }
   // Counts as a change of the tool, so validateTool runs again
   determination touchTool on modify { create; update; delete; }
-
-  // touchTool gives the tool a new etag. Without it the app cannot save
-  side effects
-  {
-    field FieldPosition affects field _Tool.LocalLastChangedAt;
-    field JsonName affects field _Tool.LocalLastChangedAt;
-    field FieldRole affects field _Tool.LocalLastChangedAt;
-    field IsAlpha affects field _Tool.LocalLastChangedAt;
-    field FilterKind affects field _Tool.LocalLastChangedAt;
-    field FieldText affects field _Tool.LocalLastChangedAt;
-    field Protection affects field _Tool.LocalLastChangedAt;
-    field ProtectionType affects field _Tool.LocalLastChangedAt;
-  }
 
   mapping for zaib_tool_field
     {
