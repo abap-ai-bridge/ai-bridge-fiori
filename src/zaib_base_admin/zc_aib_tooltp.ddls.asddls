@@ -23,6 +23,10 @@ define root view entity ZC_AIB_ToolTP
       Status,
       _Status.StatusName as StatusName,
       MaxRows,
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_ConfirmationVH', element: 'Confirmation' } }]
+      @ObjectModel.text.element: ['ConfirmationName']
+      Confirmation,
+      _Confirmation.ConfirmationName as ConfirmationName,
       @Search.defaultSearchElement: true
       Description,
       LastChangedBy,

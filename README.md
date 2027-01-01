@@ -102,6 +102,7 @@ ENDMETHOD.
 | Authorizations | Checked by the object. Never use `IN LOCAL MODE` or `PRIVILEGED`, otherwise nobody checks them |
 | Activity in `DEFINE` | `ACTIVITY_CREATE` 01, `ACTIVITY_CHANGE` 23, `ACTIVITY_EXECUTE` 16 for an action, `ACTIVITY_DELETE` 06. The user needs the same one in `ZAIB_TOOL`, besides 03 |
 | Access point | needs *Offers Writing Tools* |
+| Question to the person | Redefine `DESCRIBE`, for example to name supplier and amount of the order, see [Confirmation before a change](https://github.com/abap-ai-bridge/ai-bridge-base#confirmation-before-a-change) |
 
 A complete example with reading, creating, changing and releasing purchase orders is in [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo/blob/main/docs/purchase-orders.md). It has run on ABAP Platform 2023, through the service class and without a real HTTP call.
 

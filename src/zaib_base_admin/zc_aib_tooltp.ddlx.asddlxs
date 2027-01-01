@@ -57,6 +57,12 @@ annotate entity ZC_AIB_ToolTP with
   @UI: { identification: [ { position: 60 } ] }
   MaxRows;
 
+  @EndUserText.label: 'Ask Before a Change'
+  @EndUserText.quickInfo: 'A person must agree before the tool runs. Only matters for tools that change data'
+  @UI: { identification: [ { position: 65 } ],
+         textArrangement: #TEXT_ONLY }
+  Confirmation;
+
   @EndUserText.label: 'Status'
   @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
          identification: [ { position: 70 } ],
@@ -94,6 +100,9 @@ annotate entity ZC_AIB_ToolTP with
 
   @UI.hidden: true
   StatusName;
+
+  @UI.hidden: true
+  ConfirmationName;
 
   @UI.hidden: true
   LocalLastChangedAt;
