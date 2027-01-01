@@ -72,14 +72,19 @@ CLASS zcl_aib_source_help IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD sources.
+    " Thousands of SAP objects would fill the list before the first own one, so they only appear in a search
+    DATA(wanted) = COND #( WHEN names IS NOT INITIAL
+                           THEN names
+                           ELSE VALUE zcl_aib_service_reader=>tt_name_range( sign = 'I' option = 'CP'
+                                                                                 ( low = 'Z*' ) ( low = 'Y*' ) ) ).
     CASE class_name.
       WHEN zcl_aib_tool_check=>view_handler OR space.
         result = zcl_aib_service_reader=>get( )->entity_names( custom_entities = abap_false
-                                                               names           = names
+                                                               names           = wanted
                                                                max_rows        = max_rows ).
       WHEN zcl_aib_tool_query=>class_name.
         result = zcl_aib_service_reader=>get( )->entity_names( custom_entities = abap_true
-                                                               names           = names
+                                                               names           = wanted
                                                                max_rows        = max_rows ).
       WHEN OTHERS.
         result = own_sources( class_name = class_name names = names ).

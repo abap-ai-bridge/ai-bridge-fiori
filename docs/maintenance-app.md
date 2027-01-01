@@ -96,7 +96,11 @@ The finished demo tool looks like this:
 | Custom Entity | `ZCL_AIB_TOOL_QUERY` | name of the [custom entity](#create-a-tool-on-a-custom-entity) |
 | Own Code | your own class. If it has no tool yet, type its name into *Kind* | key of the tool: `INVOICE_CHECK` stands for the local class `lcl_invoice_check` in your class |
 
-The value help shows at most 1000 entries, so search for a part of the name. Without [ai-bridge-fiori-onprem](https://github.com/abap-ai-bridge/ai-bridge-fiori-onprem) it only finds objects in software components for ABAP Cloud, and for own code only keys that a tool uses already. You can always type a name.
+Without a search term the value help of *Source* lists your own objects, whose names start with Z or Y. Search for a part of the name to find all others too: views of SAP, and own objects in a namespace such as `/FIRMA/`. The list ends after 1000 entries, also for own objects, and the search finds the rest.
+
+![Value help of Source with the search term aib_demo and nine CDS views](images/tool-source-help.png)
+
+Without [ai-bridge-fiori-onprem](https://github.com/abap-ai-bridge/ai-bridge-fiori-onprem) it only finds objects in software components for ABAP Cloud, and for own code only keys that a tool uses already. You can always type a name.
 
 A tool with its own code has no fields. See [Tools with their own code](https://github.com/abap-ai-bridge/ai-bridge-base#tools-with-their-own-code).
 
@@ -110,7 +114,14 @@ The fastest way is [Create from Service](#create-tools-from-a-service-definition
 2. Look at the query class in ADT, its name is in the annotation `@ObjectModel.query.implementedBy` of the entity. Check both:
    - It checks the authorizations of the user, with `AUTHORITY-CHECK` or by reading views with an access control.
    - It only reads: no `INSERT`, `UPDATE`, `MODIFY`, `DELETE`, no `COMMIT`, no call that changes something.
-3. Choose *Confirm Query Class*, enter the name of the class and tick both boxes. The tool then shows the class, your name and the time.
+3. Choose *Confirm Query Class*, enter the name of the class and set both answers to *Yes*.
+
+   ![Dialog Confirm Query Class with the class and the two answers](images/tool-query-dialog.png)
+
+   The tool then shows the class, your name and the time. The name is left out in this picture:
+
+   ![Released tool shop_customer_total with confirmed query class and time](images/tool-query-confirmed.png)
+
 4. Choose *Release*.
 
 The confirmation is valid for this class and this entity, and it goes into the transport request with the tool. After a change of the entity in the tool, or if the entity gets another query class, confirm again. **The app does not notice a change inside the class.** Whoever changes the class has to keep the two promises.

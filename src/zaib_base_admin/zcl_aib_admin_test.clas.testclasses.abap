@@ -941,7 +941,7 @@ CLASS ltcl_lock IMPLEMENTATION.
   ENDMETHOD.
 ENDCLASS.
 
-"! Request of the value help: tools of class ZCL_AIB_T_OWN, last name first, two rows per page
+"! Request of the value help: sources of one handler class, two rows per page
 CLASS ltd_help_request DEFINITION FOR TESTING FINAL.
   PUBLIC SECTION.
     INTERFACES if_rap_query_request PARTIALLY IMPLEMENTED.
@@ -950,8 +950,18 @@ CLASS ltd_help_request DEFINITION FOR TESTING FINAL.
     INTERFACES if_rap_query_response PARTIALLY IMPLEMENTED.
     DATA names TYPE string_table READ-ONLY.
     DATA total TYPE i READ-ONLY.
+    METHODS constructor
+      IMPORTING class_name TYPE csequence
+                descending TYPE abap_bool.
+  PRIVATE SECTION.
+    DATA class_name TYPE string.
+    DATA descending TYPE abap_bool.
 ENDCLASS.
 CLASS ltd_help_request IMPLEMENTATION.
+  METHOD constructor.
+    me->class_name = class_name.
+    me->descending = descending.
+  ENDMETHOD.
   METHOD if_rap_query_request~is_data_requested.
     rv_is_requested = abap_true.
   ENDMETHOD.
@@ -968,11 +978,11 @@ CLASS ltd_help_request IMPLEMENTATION.
     CLEAR rv_search_expression.
   ENDMETHOD.
   METHOD if_rap_query_request~get_sort_elements.
-    rt_sort_elements = VALUE #( ( element_name = `SOURCENAME` descending = abap_true ) ).
+    rt_sort_elements = VALUE #( ( element_name = `SOURCENAME` descending = descending ) ).
   ENDMETHOD.
   METHOD if_rap_query_filter~get_as_ranges.
     rt_ranges = VALUE #( ( name  = `CLASSNAME`
-                           range = VALUE #( ( sign = 'I' option = 'EQ' low = `ZCL_AIB_T_OWN` ) ) ) ).
+                           range = VALUE #( ( sign = 'I' option = 'EQ' low = class_name ) ) ) ).
   ENDMETHOD.
   METHOD if_rap_query_paging~get_offset.
     rv_offset = 0.
@@ -993,10 +1003,18 @@ ENDCLASS.
 CLASS ltcl_source_help DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
   PRIVATE SECTION.
     METHODS sorts_and_pages FOR TESTING RAISING cx_rap_query_prov_not_impl cx_rap_query_provider.
+    METHODS own_views_without_search FOR TESTING RAISING cx_rap_query_prov_not_impl cx_rap_query_provider.
     METHODS finds_tool_classes FOR TESTING.
     METHODS finds_own_view FOR TESTING.
 ENDCLASS.
 CLASS ltcl_source_help IMPLEMENTATION.
+  METHOD own_views_without_search.
+    DATA(request) = NEW ltd_help_request( class_name = 'ZCL_AIB_TOOL_VIEW' descending = abap_false ).
+    NEW zcl_aib_source_help( )->if_rap_query_provider~select( io_request = request io_response = request ).
+    LOOP AT request->names INTO DATA(name).
+      cl_abap_unit_assert=>assert_true( act = xsdbool( name CP 'Z*' OR name CP 'Y*' ) msg = name ).
+    ENDLOOP.
+  ENDMETHOD.
   METHOD sorts_and_pages.
     DATA tools TYPE STANDARD TABLE OF zaib_tool WITH EMPTY KEY.
     IF zcl_aib_admin=>may_maintain( ) = abap_false.
@@ -1007,7 +1025,7 @@ CLASS ltcl_source_help IMPLEMENTATION.
                                                   ( tool_name = 't_b' source = 'B_CHECK' )
                                                   ( tool_name = 't_c' source = 'C_CHECK' ) ).
     sql_environment->insert_test_data( tools ).
-    DATA(request) = NEW ltd_help_request( ).
+    DATA(request) = NEW ltd_help_request( class_name = 'ZCL_AIB_T_OWN' descending = abap_true ).
     TRY.
         NEW zcl_aib_source_help( )->if_rap_query_provider~select( io_request = request io_response = request ).
       CLEANUP.
