@@ -72,6 +72,18 @@ annotate entity ZC_AIB_AccessTP with
   @UI: { identification: [ { position: 90 } ] }
   Responsible;
 
+  @EndUserText.label: 'Log in SAP'
+  @EndUserText.quickInfo: 'Empty: the toolset decides. An access point wins over its toolsets'
+  @UI: { identification: [ { position: 92 } ],
+         textArrangement: #TEXT_ONLY }
+  LogSap;
+
+  @EndUserText.label: 'Log at the Edge'
+  @EndUserText.quickInfo: 'For an MCP server in front of SAP. Without one it has no effect'
+  @UI: { identification: [ { position: 95 } ],
+         textArrangement: #TEXT_ONLY }
+  LogEdge;
+
   @EndUserText.label: 'Changed By'
   @UI: { identification: [ { position: 100 } ] }
   LastChangedBy;
@@ -86,6 +98,12 @@ annotate entity ZC_AIB_AccessTP with
 
   @UI.hidden: true
   StatusName;
+
+  @UI.hidden: true
+  LogSapName;
+
+  @UI.hidden: true
+  LogEdgeName;
 
   @UI.hidden: true
   LocalLastChangedAt;

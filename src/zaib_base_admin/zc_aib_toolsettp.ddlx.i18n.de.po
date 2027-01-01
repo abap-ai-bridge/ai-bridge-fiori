@@ -20,6 +20,18 @@ msgstr "Als veraltet kennzeichnen"
 msgid "Description"
 msgstr "Beschreibung"
 
+msgid "Empty: full. An access point wins over its toolsets"
+msgstr "Leer: Voll. Ein Zugangspunkt geht seinen Toolsets vor"
+
+msgid "For an MCP server in front of SAP. Without one it has no effect"
+msgstr "Für einen MCP-Server vor dem SAP. Ohne ihn hat es keine Wirkung"
+
+msgid "Log at the Edge"
+msgstr "Protokoll Edge"
+
+msgid "Log in SAP"
+msgstr "Protokoll SAP"
+
 msgid "Release"
 msgstr "Freigeben"
 

@@ -120,6 +120,7 @@ CLASS lhc_toolset IMPLEMENTATION.
           IF toolset-description IS INITIAL.
             RAISE EXCEPTION NEW zcx_aib_tool( message = `Description is mandatory.` ).
           ENDIF.
+          zcl_aib_audit=>check_levels( log_sap = toolset-logsap log_edge = toolset-logedge ).
         CATCH zcx_aib_tool INTO DATA(error).
           APPEND VALUE #( %tky = toolset-%tky ) TO failed-toolset.
           APPEND VALUE #( %tky        = toolset-%tky
