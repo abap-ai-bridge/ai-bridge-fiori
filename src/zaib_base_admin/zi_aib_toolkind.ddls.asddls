@@ -1,8 +1,8 @@
 @AccessControl.authorizationCheck: #NOT_REQUIRED
 @EndUserText.label: 'AI Bridge: Kinds of Tools'
 @Metadata.ignorePropagatedAnnotations: true
-@ObjectModel.resultSet.sizeCategory: #XS
 // The handler class decides the kind. The two generic ones are always there, the others come from the tools and their drafts.
+// No sizeCategory #XS: the app would show a fixed list and refuse the name of a new handler class.
 define view entity ZI_AIB_ToolKind
   as select from I_Language
 {
