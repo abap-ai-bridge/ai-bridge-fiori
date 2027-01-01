@@ -70,7 +70,7 @@ CLASS zcl_aib_http IMPLEMENTATION.
 
   METHOD decode_name.
     result = name.
-    IF name CP `=##?base64##?*##?=`.
+    IF name CP `=?base64?*?=`.
       DATA(length) = strlen( name ) - 11.
       TRY.
           result = cl_web_http_utility=>decode_base64( substring( val = name off = 9 len = length ) ).
