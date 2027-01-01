@@ -23,6 +23,18 @@ msgstr "Geändert von"
 msgid "Changed On"
 msgstr "Geändert am"
 
+msgid "Confirm Query Class"
+msgstr "Query-Klasse bestätigen"
+
+msgid "Confirmed By"
+msgstr "Bestätigt von"
+
+msgid "Confirmed On"
+msgstr "Bestätigt am"
+
+msgid "Confirmed Query Class"
+msgstr "Bestätigte Query-Klasse"
+
 msgid "Create from Service"
 msgstr "Aus Service anlegen"
 
@@ -40,6 +52,9 @@ msgstr "Handler-Klasse"
 
 msgid "Maximum Rows"
 msgstr "Max. Zeilen"
+
+msgid "Only for custom entities: this class checks authorizations and only reads"
+msgstr "Nur für Custom Entities: Diese Klasse prüft Berechtigungen und liest nur"
 
 msgid "Release"
 msgstr "Freigeben"
@@ -62,5 +77,5 @@ msgstr "Toolset"
 msgid "Withdraw"
 msgstr "Zurückziehen"
 
-msgid "ZCL_AIB_TOOL_VIEW reads a CDS view"
-msgstr "ZCL_AIB_TOOL_VIEW liest einen CDS-View"
+msgid "ZCL_AIB_TOOL_VIEW reads a CDS view, ZCL_AIB_TOOL_QUERY a custom entity"
+msgstr "ZCL_AIB_TOOL_VIEW liest einen CDS-View, ZCL_AIB_TOOL_QUERY eine Custom Entity"

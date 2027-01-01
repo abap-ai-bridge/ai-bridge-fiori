@@ -15,6 +15,7 @@ CLASS lhc_tool DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS withdraw FOR MODIFY IMPORTING keys FOR ACTION tool~withdraw RESULT result.
     METHODS back_to_draft FOR MODIFY IMPORTING keys FOR ACTION tool~backtodraft RESULT result.
     METHODS add_view_fields FOR MODIFY IMPORTING keys FOR ACTION tool~addviewfields RESULT result.
+    METHODS confirm_query_class FOR MODIFY IMPORTING keys FOR ACTION tool~confirmqueryclass RESULT result.
     METHODS create_from_service FOR MODIFY IMPORTING keys FOR ACTION tool~createfromservice RESULT result.
     METHODS set_defaults FOR DETERMINE ON MODIFY IMPORTING keys FOR tool~setdefaults.
     METHODS validate_tool FOR VALIDATE ON SAVE IMPORTING keys FOR tool~validatetool.
@@ -27,6 +28,11 @@ CLASS lhc_tool DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING tool   TYPE zaib_tool
                 fields TYPE zcl_aib_tool_view=>tt_config
       RAISING   zcx_aib_tool.
+    "! Empty if the person may confirm this class for the entity
+    METHODS why_not_confirmed
+      IMPORTING input         TYPE za_aib_queryclass
+                source        TYPE zaib_tool-source
+      RETURNING VALUE(result) TYPE string.
     "! Proposals with a problem if the name is taken already
     METHODS propose
       IMPORTING toolset       TYPE zaib_toolset-toolset
@@ -60,7 +66,7 @@ CLASS lhc_tool IMPLEMENTATION.
 
   METHOD get_instance_features.
     READ ENTITIES OF zr_aib_tooltp IN LOCAL MODE
-      ENTITY tool FIELDS ( status ) WITH CORRESPONDING #( keys ) RESULT DATA(tools).
+      ENTITY tool FIELDS ( status classname ) WITH CORRESPONDING #( keys ) RESULT DATA(tools).
     LOOP AT tools INTO DATA(tool).
       " The assignment would stay and give a new tool of the same name to the process at once
       SELECT SINGLE FROM zaib_acc_tool FIELDS @abap_true WHERE tool_name = @tool-toolname INTO @DATA(is_assigned).
@@ -77,6 +83,7 @@ CLASS lhc_tool IMPLEMENTATION.
         %action-deprecate   = COND #( WHEN s = status-released THEN on ELSE off )
         %action-withdraw    = COND #( WHEN s = status-released OR s = status-deprecated THEN on ELSE off )
         %action-backtodraft = COND #( WHEN s = status-draft THEN off ELSE on )
+        %action-confirmqueryclass = COND #( WHEN tool-classname = zcl_aib_tool_query=>class_name THEN on ELSE off )
         " On the active tool the new fields would be offered to the AI at once, without a look at them
         %action-addviewfields = COND #( WHEN tool-%is_draft = if_abap_behv=>mk-on THEN on ELSE off ) ) TO result.
     ENDLOOP.
@@ -167,6 +174,47 @@ CLASS lhc_tool IMPLEMENTATION.
     ENDLOOP.
   ENDMETHOD.
 
+  METHOD confirm_query_class.
+    DATA confirmed_at TYPE timestampl.
+    READ ENTITIES OF zr_aib_tooltp IN LOCAL MODE
+      ENTITY tool FIELDS ( sourceview ) WITH CORRESPONDING #( keys ) RESULT DATA(tools).
+    LOOP AT tools INTO DATA(tool).
+      DATA(input) = CORRESPONDING za_aib_queryclass( keys[ KEY id %tky = tool-%tky ]-%param ).
+      DATA(problem) = why_not_confirmed( input = input source = tool-sourceview ).
+      IF problem IS NOT INITIAL.
+        APPEND VALUE #( %tky = tool-%tky ) TO failed-tool.
+        APPEND VALUE #( %tky = tool-%tky %msg = NEW zcx_aib_message( text = problem ) ) TO reported-tool.
+        CONTINUE.
+      ENDIF.
+      GET TIME STAMP FIELD confirmed_at.
+      MODIFY ENTITIES OF zr_aib_tooltp IN LOCAL MODE
+        ENTITY tool UPDATE FIELDS ( queryclass querysource confirmedby confirmedat )
+        WITH VALUE #( ( %tky        = tool-%tky
+                        queryclass  = to_upper( condense( input-queryclass ) )
+                        querysource = to_upper( tool-sourceview )
+                        confirmedby = sy-uname
+                        confirmedat = confirmed_at ) ).
+    ENDLOOP.
+    READ ENTITIES OF zr_aib_tooltp IN LOCAL MODE
+      ENTITY tool ALL FIELDS WITH CORRESPONDING #( keys ) RESULT tools.
+    result = VALUE #( FOR changed IN tools ( %tky = changed-%tky %param = changed ) ).
+  ENDMETHOD.
+
+  METHOD why_not_confirmed.
+    DATA(reader) = zcl_aib_service_reader=>get( ).
+    DATA(query_class) = reader->query_class( source ).
+    IF query_class IS INITIAL.
+      result = |No query class found for { source }. Without ai-bridge-fiori-onprem only objects of software components |
+            && `for ABAP Cloud are visible.`.
+    ELSEIF to_upper( condense( input-queryclass ) ) <> query_class.
+      result = |{ source } uses the query class { query_class }. Look at this class and enter its name.|.
+    ELSEIF reader->custom_entity( to_upper( source ) )->parameters->all->get( ) IS NOT INITIAL.
+      result = |{ source } has parameters, a tool cannot fill them.|.
+    ELSEIF input-checksauthorizations = abap_false OR input-onlyreads = abap_false.
+      result = |Only a class that checks authorizations and only reads can be confirmed.|.
+    ENDIF.
+  ENDMETHOD.
+
   METHOD create_from_service.
     LOOP AT keys INTO DATA(key).
       DATA(toolset) = CONV zaib_toolset-toolset( to_upper( condense( key-%param-toolset ) ) ).
@@ -188,13 +236,14 @@ CLASS lhc_tool IMPLEMENTATION.
         APPEND VALUE #( %cid = key-%cid %msg = NEW zcx_aib_message( text = `No tool was created.` ) ) TO reported-tool.
         CONTINUE.
       ENDIF.
-      " Class, status and maximum rows come from setDefaults
+      " Status, maximum rows and the class for views come from setDefaults
       MODIFY ENTITIES OF zr_aib_tooltp IN LOCAL MODE
-        ENTITY tool CREATE FIELDS ( toolname toolset sourceview description )
+        ENTITY tool CREATE FIELDS ( toolname toolset sourceview classname description )
         WITH VALUE #( FOR new_tool IN proposals ( %cid        = new_tool-tool_name
                                                   toolname    = new_tool-tool_name
                                                   toolset     = toolset
                                                   sourceview  = new_tool-source
+                                                  classname   = new_tool-class_name
                                                   description = new_tool-description ) )
         ENTITY tool CREATE BY \_field FIELDS ( fieldname fieldposition jsonname fieldrole isalpha fieldtext )
         WITH VALUE #( FOR parent IN proposals INDEX INTO tool_index
@@ -299,7 +348,9 @@ CLASS lhc_tool IMPLEMENTATION.
                                    source      = to_upper( tool-sourceview )
                                    status      = tool-status
                                    max_rows    = tool-maxrows
-                                   description = tool-description )
+                                   description = tool-description
+                                   query_class  = tool-queryclass
+                                   query_source = tool-querysource )
                  fields = VALUE #( FOR field IN fields
                                    WHERE ( toolname = tool-toolname AND %is_draft = tool-%is_draft )
                                    ( tool_name   = field-toolname
@@ -327,6 +378,14 @@ CLASS lhc_tool IMPLEMENTATION.
         AND zcl_aib_admin=>is_protected( tool-source ) = abap_false.
       RAISE EXCEPTION NEW zcx_aib_tool(
         message = |{ tool-source } needs an access control and authorizationCheck #MANDATORY.| ).
+    ENDIF.
+    IF zcl_aib_tool_check=>is_callable( tool-status ) = abap_true
+        AND tool-class_name = zcl_aib_tool_query=>class_name.
+      " The entity may have got another class since the confirmation
+      DATA(query_class) = zcl_aib_service_reader=>get( )->query_class( tool-source ).
+      IF query_class IS INITIAL OR query_class <> tool-query_class OR tool-query_source <> tool-source.
+        RAISE EXCEPTION NEW zcx_aib_tool( message = |Confirm the query class of { tool-source } first.| ).
+      ENDIF.
     ENDIF.
   ENDMETHOD.
 

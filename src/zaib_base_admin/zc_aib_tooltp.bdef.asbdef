@@ -16,6 +16,7 @@ use etag
   use action withdraw;
   use action backToDraft;
   use action addViewFields;
+  use action confirmQueryClass;
   use action createFromService;
 
   use action Resume;

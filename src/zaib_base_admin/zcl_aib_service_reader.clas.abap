@@ -18,6 +18,13 @@ CLASS zcl_aib_service_reader DEFINITION PUBLIC CREATE PUBLIC.
     METHODS view_entity
       IMPORTING name          TYPE csequence
       RETURNING VALUE(result) TYPE REF TO if_xco_cds_view_entity.
+    METHODS custom_entity
+      IMPORTING name          TYPE csequence
+      RETURNING VALUE(result) TYPE REF TO if_xco_cds_custom_entity.
+    "! Class behind a custom entity. Initial if it is none, or if this reader does not see it.
+    METHODS query_class
+      IMPORTING entity        TYPE csequence
+      RETURNING VALUE(result) TYPE zaib_tool-query_class.
     "! Own, inherited and derived annotations together
     METHODS annotations
       IMPORTING target        TYPE REF TO if_xco_cds_ann_target
@@ -48,6 +55,28 @@ CLASS zcl_aib_service_reader IMPLEMENTATION.
 
   METHOD view_entity.
     result = xco_cp_cds=>view_entity( CONV #( name ) ).
+  ENDMETHOD.
+
+  METHOD custom_entity.
+    result = xco_cp_cds=>custom_entity( CONV #( name ) ).
+  ENDMETHOD.
+
+  METHOD query_class.
+    DATA value TYPE string.
+    TRY.
+        DATA(annotation) = annotations( entity( to_upper( entity ) ) )->pick( 'OBJECTMODEL.QUERY.IMPLEMENTEDBY' ).
+        IF annotation IS BOUND.
+          annotation->get_value( )->write_to( REF #( value ) ).
+        ENDIF.
+      CATCH cx_root.
+        " Not a CDS entity
+        RETURN.
+    ENDTRY.
+    " 'ABAP:ZCL_MY_QUERY'
+    value = to_upper( condense( value ) ).
+    IF value CP `ABAP:*`.
+      result = substring_after( val = value sub = `:` ).
+    ENDIF.
   ENDMETHOD.
 
   METHOD annotations.

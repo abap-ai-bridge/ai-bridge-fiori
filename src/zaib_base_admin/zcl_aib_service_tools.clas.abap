@@ -1,5 +1,6 @@
 "! Proposes reading tools for the entities of a service definition. Generates nothing and saves nothing:
-"! the result is configuration for ZCL_AIB_TOOL_VIEW. The tool reads the view, not the OData service.
+"! the result is configuration for ZCL_AIB_TOOL_VIEW, or ZCL_AIB_TOOL_QUERY for a custom entity.
+"! The tool reads the view and not the OData service.
 CLASS zcl_aib_service_tools DEFINITION PUBLIC FINAL CREATE PUBLIC.
   PUBLIC SECTION.
     TYPES:
@@ -8,6 +9,7 @@ CLASS zcl_aib_service_tools DEFINITION PUBLIC FINAL CREATE PUBLIC.
         entity      TYPE string,
         tool_name   TYPE zaib_tool-tool_name,
         source      TYPE zaib_tool-source,
+        class_name  TYPE zaib_tool-class_name,
         description TYPE zaib_tool-description,
         fields      TYPE zcl_aib_tool_view=>tt_config,
         "! Why there can be no tool for it, otherwise initial
@@ -128,7 +130,11 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
       result-problem = `no field with a supported type`.
       RETURN.
     ENDIF.
-    IF zcl_aib_admin=>is_protected( result-source ) = abap_false.
+    DATA(query_class) = reader->query_class( view ).
+    IF query_class IS NOT INITIAL.
+      result-class_name = zcl_aib_tool_query=>class_name.
+      result-warning = |confirm the query class { query_class } first|.
+    ELSEIF zcl_aib_admin=>is_protected( result-source ) = abap_false.
       " A draft is still useful: a person can replace the view by an own one with an access control
       result-warning = `no access control with #MANDATORY`.
     ENDIF.
@@ -146,7 +152,11 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
     DATA(type) = reader->entity( view )->get_data_definition( )->get_type( )->value.
     CASE type.
       WHEN xco_cp_data_definition=>type->custom_entity->value.
-        result = `custom entity, not supported yet`.
+        IF reader->custom_entity( view )->parameters->all->get( ) IS NOT INITIAL.
+          result = `custom entity with parameters, not supported`.
+        ELSEIF reader->query_class( view ) IS INITIAL.
+          result = `custom entity without a query class`.
+        ENDIF.
       WHEN xco_cp_data_definition=>type->view_entity->value.
         DATA(parameters) = reader->view_entity( view )->parameters->all->get( ).
       WHEN xco_cp_data_definition=>type->view->value.
