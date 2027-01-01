@@ -33,9 +33,9 @@ CLASS zcx_aib_message IMPLEMENTATION.
     if_t100_dyn_msg~msgv2 = VALUE #( parts[ 2 ] OPTIONAL ).
     if_t100_dyn_msg~msgv3 = VALUE #( parts[ 3 ] OPTIONAL ).
     if_t100_dyn_msg~msgv4 = VALUE #( parts[ 4 ] OPTIONAL ).
-    " "& & & &" of SAP, it exists in all languages
-    if_t100_message~t100key = VALUE #( msgid = '00'
-                                       msgno = '398'
+    " Own message with only the four variables: the one of SAP brings a long text about batch input
+    if_t100_message~t100key = VALUE #( msgid = 'ZAIB_ADMIN'
+                                       msgno = '001'
                                        attr1 = 'IF_T100_DYN_MSG~MSGV1'
                                        attr2 = 'IF_T100_DYN_MSG~MSGV2'
                                        attr3 = 'IF_T100_DYN_MSG~MSGV3'

@@ -106,8 +106,9 @@ If there is a service definition for your data already, for example of a Fiori a
    | Only This Entity | name in the service or name of the view. Empty: all entities |
    | Start of the Tool Names | empty: name of the toolset. `shop` and the entity `SalesOrder` become `shop_sales_order` |
 
-3. Confirm and choose *Go* to see the new tools. They are saved with status *Draft*, so no AI can call them yet.
-4. Open each tool, choose *Edit* and go through it as in [Create a tool on a CDS view](#create-a-tool-on-a-cds-view): improve the description, delete fields that the AI must not see, set the filters. Then release it. Delete the tools that you do not need.
+3. Confirm. If the app has a warning, it shows it and asks once more, nothing is saved until you agree. Then it shows the transport request.
+4. Choose *Go* to see the new tools. The list does not refresh itself. They have the status *Draft*, so no AI can call them yet.
+5. Open each tool, choose *Edit* and go through it as in [Create a tool on a CDS view](#create-a-tool-on-a-cds-view): improve the description, delete fields that the AI must not see, set the filters. Then release it. Delete the tools that you do not need.
 
 What the app fills in:
 
@@ -122,7 +123,7 @@ What the app fills in:
 
 So an order tool finds one order, and an item tool finds all items of an order. For a search by other fields, change the roles. Numbers and UUIDs cannot be filters: a tool without another key field gets no mandatory filter, and you choose one before the release.
 
-**Cannot be released, no access control with #MANDATORY:** many views for apps have `#CHECK` or `#NOT_REQUIRED`. The app creates the draft anyway, but *Release* refuses it, because such a view may show all rows to everybody. Create your own view on top of it with the same field names, an access control and `#MANDATORY`, and enter it in the tool as *CDS View or Tool Key*. Then release the tool. This also affects the value helps of a service: delete these drafts, or create the tools one by one with *Only This Entity*.
+**Cannot be released, no access control with #MANDATORY:** many views for apps have `#CHECK` or `#NOT_REQUIRED`. The app creates the draft anyway and says so in this dialog, later the draft itself does not show it. *Release* refuses it, because such a view may show all rows to everybody. Create your own view on top of it with the same field names, an access control and `#MANDATORY`, and enter it in the tool as *CDS View or Tool Key*. Then release the tool. This also affects the value helps of a service: delete these drafts, or create the tools one by one with *Only This Entity*.
 
 The app skips an entity and tells you why:
 

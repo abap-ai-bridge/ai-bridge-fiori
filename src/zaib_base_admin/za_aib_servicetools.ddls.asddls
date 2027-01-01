@@ -1,5 +1,5 @@
 @EndUserText.label: 'AI Bridge: Input for Tools from a Service'
-define abstract entity ZA_AIB_ServiceTools
+define root abstract entity ZA_AIB_ServiceTools
 {
   @EndUserText.label: 'Toolset'
   @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_ToolsetVH', element: 'Toolset' } }]

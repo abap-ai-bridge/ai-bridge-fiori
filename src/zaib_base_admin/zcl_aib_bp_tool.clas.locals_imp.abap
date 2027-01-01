@@ -171,7 +171,7 @@ CLASS lhc_tool IMPLEMENTATION.
     LOOP AT keys INTO DATA(key).
       DATA(toolset) = CONV zaib_toolset-toolset( to_upper( condense( key-%param-toolset ) ) ).
       TRY.
-          DATA(proposals) = propose( toolset = toolset input = key-%param ).
+          DATA(proposals) = propose( toolset = toolset input = CORRESPONDING #( key-%param ) ).
         CATCH zcx_aib_tool INTO DATA(error).
           APPEND VALUE #( %cid = key-%cid ) TO failed-tool.
           APPEND VALUE #( %cid = key-%cid %msg = NEW zcx_aib_message( text = error->get_text( ) ) ) TO reported-tool.
@@ -215,11 +215,8 @@ CLASS lhc_tool IMPLEMENTATION.
         APPEND VALUE #( %cid = key-%cid ) TO failed-tool.
         CONTINUE.
       ENDIF.
-      APPEND VALUE #( %cid = key-%cid
-                      %msg = NEW zcx_aib_message(
-                        severity = if_abap_behv_message=>severity-information
-                        text     = |Created with status Draft: { lines( proposals ) }. Check each tool, then release it.| ) )
-        TO reported-tool.
+      " No message of success: with a warning the app first asks for a confirmation and shows all messages there,
+      " before anything is saved. recordChanges reports what was really saved.
       READ ENTITIES OF zr_aib_tooltp IN LOCAL MODE
         ENTITY tool ALL FIELDS WITH VALUE #( FOR created IN proposals ( toolname = created-tool_name ) )
         RESULT DATA(tools).
