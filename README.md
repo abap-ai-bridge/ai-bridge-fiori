@@ -1,8 +1,8 @@
 # ABAP AI Bridge: Fiori
 
-Maintenance apps in Fiori and the HTTP entry point for the [ABAP AI Bridge](https://github.com/abap-ai-bridge/ai-bridge-base). For S/4HANA from release 2023 on.
+Maintenance apps in Fiori and the HTTP entry point for the [ABAP AI Bridge](https://github.com/abap-ai-bridge/ai-bridge). For S/4HANA from release 2023 on.
 
-**Status:** in development, not for production. Everything here runs on ABAP Platform 2023. ABAP Cloud is checked with abaplint only, no cloud system was available. All repositories: [overview](https://github.com/abap-ai-bridge/ai-bridge-base#repositories).
+**Status:** in development, not for production. Everything here runs on ABAP Platform 2023. ABAP Cloud is checked with abaplint only, no cloud system was available. All repositories: [overview](https://github.com/abap-ai-bridge/ai-bridge#all-repositories).
 
 | Package | Content |
 | --- | --- |
