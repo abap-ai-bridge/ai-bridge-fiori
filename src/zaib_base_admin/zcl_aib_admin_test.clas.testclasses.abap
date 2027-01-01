@@ -57,6 +57,7 @@ CLASS ltcl_tool DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
       IMPORTING confirmation  TYPE zaib_tool-confirmation
       RETURNING VALUE(result) TYPE string.
     METHODS confirmation FOR TESTING.
+    METHODS result_as_table FOR TESTING.
     METHODS created_tool_answers FOR TESTING RAISING zcx_aib_tool.
     METHODS starts_as_draft FOR TESTING.
     METHODS release_needs_mandatory_filter FOR TESTING.
@@ -208,6 +209,15 @@ CLASS ltcl_tool IMPLEMENTATION.
     cl_abap_unit_assert=>assert_not_initial( change_confirmation( 'X' ) ).
     SELECT SINGLE FROM zaib_tool FIELDS confirmation WHERE tool_name = 'test_orders' INTO @DATA(saved).
     cl_abap_unit_assert=>assert_equals( act = saved exp = zif_aib_catalog=>confirmation-mandatory ).
+  ENDMETHOD.
+  METHOD result_as_table.
+    create_tool( ).
+    MODIFY ENTITIES OF zr_aib_tooltp
+      ENTITY tool UPDATE FIELDS ( resultview )
+      WITH VALUE #( ( toolname = 'test_orders' resultview = zif_aib_catalog=>result_view-table ) ).
+    cl_abap_unit_assert=>assert_initial( commit( ) ).
+    SELECT SINGLE FROM zaib_tool FIELDS result_view WHERE tool_name = 'test_orders' INTO @DATA(saved).
+    cl_abap_unit_assert=>assert_equals( act = saved exp = zif_aib_catalog=>result_view-table ).
   ENDMETHOD.
   METHOD created_tool_answers.
     released_tool( ).
@@ -579,7 +589,8 @@ CLASS ltcl_toolset IMPLEMENTATION.
     cds_environment = cl_cds_test_environment=>create( i_for_entity = 'ZR_AIB_TOOLSETTP' ).
     cds_environment->enable_double_redirection( ).
     sql_environment = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
-      ( 'ZAIB_TOOL' ) ( 'ZAIB_TOOL_FIELD' ) ( 'ZAIB_D_TOOLSET' ) ( 'ZAIB_ACC_TOOLSET' ) ) ).
+      ( 'ZAIB_TOOL' ) ( 'ZAIB_TOOL_FIELD' ) ( 'ZAIB_D_TOOLSET' ) ( 'ZAIB_ACC_TOOLSET' )
+      ( 'ZAIB_SKILL' ) ) ).
   ENDMETHOD.
   METHOD class_teardown.
     sql_environment->destroy( ).
@@ -654,6 +665,11 @@ CLASS ltcl_toolset IMPLEMENTATION.
     INSERT zaib_toolset FROM @( VALUE #( toolset = 'ASSIGNED' status = 'D' description = 'Test' ) ).
     INSERT zaib_acc_toolset FROM @( VALUE #( access_id = 'TEST' toolset = 'ASSIGNED' ) ).
     INSERT zaib_tool FROM @( VALUE #( tool_name = 'test_orders' toolset = 'TEST' ) ).
+    INSERT zaib_toolset FROM @( VALUE #( toolset = 'SKILL' status = 'D' description = 'Test' ) ).
+    INSERT zaib_skill FROM @( VALUE #( skill_name = 'check-orders' toolset = 'SKILL' ) ).
+    MODIFY ENTITIES OF zr_aib_toolsettp
+      ENTITY toolset DELETE FROM VALUE #( ( toolset = 'SKILL' ) ) FAILED DATA(skill_failed).
+    cl_abap_unit_assert=>assert_not_initial( skill_failed-toolset ).
     MODIFY ENTITIES OF zr_aib_toolsettp
       ENTITY toolset DELETE FROM VALUE #( ( toolset = 'TEST' ) ) FAILED DATA(failed).
     cl_abap_unit_assert=>assert_not_initial( failed-toolset ).
@@ -663,6 +679,87 @@ CLASS ltcl_toolset IMPLEMENTATION.
     MODIFY ENTITIES OF zr_aib_toolsettp
       ENTITY toolset DELETE FROM VALUE #( ( toolset = 'EMPTY' ) ) FAILED failed.
     cl_abap_unit_assert=>assert_initial( failed-toolset ).
+  ENDMETHOD.
+ENDCLASS.
+
+"! The tester needs ZAIB_TOOL with activity 02 for all toolsets
+CLASS ltcl_skill DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
+  PRIVATE SECTION.
+    CLASS-DATA cds_environment TYPE REF TO if_cds_test_environment.
+    CLASS-DATA sql_environment TYPE REF TO if_osql_test_environment.
+    DATA transport TYPE REF TO ltd_transport.
+    CLASS-METHODS class_setup.
+    CLASS-METHODS class_teardown.
+    METHODS setup.
+    METHODS teardown.
+    METHODS create
+      IMPORTING name          TYPE zaib_skill-skill_name DEFAULT 'check-orders'
+                toolset       TYPE zaib_skill-toolset DEFAULT 'TEST'
+                text          TYPE string DEFAULT `# Steps`
+                with_release  TYPE abap_bool DEFAULT abap_true
+      RETURNING VALUE(result) TYPE abap_bool.
+    METHODS creates_and_releases FOR TESTING.
+    METHODS refuses_wrong_values FOR TESTING.
+    METHODS draft_may_have_gaps FOR TESTING.
+    METHODS released_skill_is_not_deleted FOR TESTING.
+ENDCLASS.
+CLASS ltcl_skill IMPLEMENTATION.
+  METHOD class_setup.
+    cds_environment = cl_cds_test_environment=>create( i_for_entity = 'ZR_AIB_SKILLTP' ).
+    cds_environment->enable_double_redirection( ).
+    sql_environment = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
+      ( 'ZAIB_TOOLSET' ) ( 'ZAIB_D_SKILL' ) ) ).
+  ENDMETHOD.
+  METHOD class_teardown.
+    sql_environment->destroy( ).
+    cds_environment->destroy( ).
+  ENDMETHOD.
+  METHOD setup.
+    transport = NEW #( ).
+    zcl_aib_transport=>inject( transport ).
+    cds_environment->clear_doubles( ).
+    sql_environment->clear_doubles( ).
+    INSERT zaib_toolset FROM @( VALUE #( toolset = 'TEST' status = 'R' description = 'Test' ) ).
+  ENDMETHOD.
+  METHOD teardown.
+    zcl_aib_transport=>inject( ).
+    ROLLBACK ENTITIES.
+  ENDMETHOD.
+  METHOD create.
+    MODIFY ENTITIES OF zr_aib_skilltp
+      ENTITY skill CREATE FIELDS ( skillname toolset description skilltext )
+      WITH VALUE #( ( %cid = 'S' skillname = name toolset = toolset description = 'Test' skilltext = text ) ).
+    IF with_release = abap_true.
+      MODIFY ENTITIES OF zr_aib_skilltp
+        ENTITY skill EXECUTE release FROM VALUE #( ( skillname = name ) ).
+    ENDIF.
+    COMMIT ENTITIES RESPONSE OF zr_aib_skilltp FAILED DATA(failed).
+    result = xsdbool( failed-skill IS INITIAL ).
+    IF result = abap_false.
+      ROLLBACK ENTITIES.
+    ENDIF.
+  ENDMETHOD.
+  METHOD creates_and_releases.
+    cl_abap_unit_assert=>assert_true( create( ) ).
+    SELECT SINGLE FROM zaib_skill FIELDS status, toolset, body WHERE skill_name = 'check-orders' INTO @DATA(saved).
+    cl_abap_unit_assert=>assert_equals( act = saved-status exp = zif_aib_catalog=>status-released ).
+    cl_abap_unit_assert=>assert_equals( act = saved-toolset exp = 'TEST' ).
+    cl_abap_unit_assert=>assert_equals( act = saved-body exp = `# Steps` ).
+    cl_abap_unit_assert=>assert_char_cp( act = transport->log exp = '*ZAIB_SKILL:1;*' ).
+  ENDMETHOD.
+  METHOD refuses_wrong_values.
+    cl_abap_unit_assert=>assert_false( create( name = 'Check_Orders' ) ).
+    cl_abap_unit_assert=>assert_false( create( toolset = 'MISSING' ) ).
+    cl_abap_unit_assert=>assert_false( create( text = `` ) ).
+  ENDMETHOD.
+  METHOD draft_may_have_gaps.
+    cl_abap_unit_assert=>assert_true( create( text = `` with_release = abap_false ) ).
+  ENDMETHOD.
+  METHOD released_skill_is_not_deleted.
+    create( ).
+    MODIFY ENTITIES OF zr_aib_skilltp
+      ENTITY skill DELETE FROM VALUE #( ( skillname = 'check-orders' ) ) FAILED DATA(failed).
+    cl_abap_unit_assert=>assert_not_initial( failed-skill ).
   ENDMETHOD.
 ENDCLASS.
 

@@ -63,6 +63,12 @@ annotate entity ZC_AIB_ToolTP with
          textArrangement: #TEXT_ONLY }
   Confirmation;
 
+  @EndUserText.label: 'Show the Result'
+  @EndUserText.quickInfo: 'Only in AI clients that can show pages in the chat. The AI gets the same data in any case'
+  @UI: { identification: [ { position: 67 } ],
+         textArrangement: #TEXT_ONLY }
+  ResultView;
+
   @EndUserText.label: 'Status'
   @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
          identification: [ { position: 70 } ],
@@ -103,6 +109,9 @@ annotate entity ZC_AIB_ToolTP with
 
   @UI.hidden: true
   ConfirmationName;
+
+  @UI.hidden: true
+  ResultViewName;
 
   @UI.hidden: true
   LocalLastChangedAt;

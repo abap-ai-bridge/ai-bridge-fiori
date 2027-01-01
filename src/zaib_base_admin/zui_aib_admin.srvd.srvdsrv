@@ -3,6 +3,7 @@ define service ZUI_AIB_ADMIN {
   expose ZC_AIB_ToolTP       as Tool;
   expose ZC_AIB_ToolFieldTP  as Field;
   expose ZC_AIB_ToolsetTP    as Toolset;
+  expose ZC_AIB_SkillTP     as Skill;
   expose ZC_AIB_AccessTP    as AccessPoint;
   expose ZC_AIB_AccessToolsetTP as AssignedToolset;
   expose ZC_AIB_AccessToolTP    as AssignedTool;
@@ -15,6 +16,7 @@ define service ZUI_AIB_ADMIN {
   expose ZI_AIB_LogLevelVH   as LogLevelHelp;
   expose ZI_AIB_ProtectionVH as ProtectionHelp;
   expose ZI_AIB_ConfirmationVH as ConfirmationHelp;
+  expose ZI_AIB_ResultViewVH as ResultViewHelp;
   expose ZI_AIB_ToolVH       as ToolHelp;
   expose ZI_AIB_ToolKind      as ToolKindHelp;
   expose ZI_AIB_ToolSourceVH as ToolSourceHelp;

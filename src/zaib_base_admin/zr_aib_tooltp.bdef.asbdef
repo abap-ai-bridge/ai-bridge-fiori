@@ -64,6 +64,7 @@ etag master LocalLastChangedAt
       Status             = status;
       MaxRows            = max_rows;
       Confirmation       = confirmation;
+      ResultView         = result_view;
       Description        = description;
       LastChangedBy      = last_changed_by;
       LastChangedAt      = last_changed_at;

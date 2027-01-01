@@ -62,8 +62,14 @@ msgstr "Art"
 msgid "Maximum Rows"
 msgstr "Max. Zeilen"
 
+msgid "Only in AI clients that can show pages in the chat. The AI gets the same data in any case"
+msgstr "Nur in KI-Programmen, die Seiten im Chat zeigen können. Die KI bekommt immer dieselben Daten"
+
 msgid "Release"
 msgstr "Freigeben"
+
+msgid "Show the Result"
+msgstr "Ergebnis zeigen"
 
 msgid "Source"
 msgstr "Quelle"

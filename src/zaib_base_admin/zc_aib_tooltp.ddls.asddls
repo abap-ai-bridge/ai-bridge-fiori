@@ -27,6 +27,10 @@ define root view entity ZC_AIB_ToolTP
       @ObjectModel.text.element: ['ConfirmationName']
       Confirmation,
       _Confirmation.ConfirmationName as ConfirmationName,
+      @Consumption.valueHelpDefinition: [{ entity: { name: 'ZI_AIB_ResultViewVH', element: 'ResultView' } }]
+      @ObjectModel.text.element: ['ResultViewName']
+      ResultView,
+      _ResultView.ResultViewName as ResultViewName,
       @Search.defaultSearchElement: true
       Description,
       LastChangedBy,
