@@ -1,6 +1,8 @@
 "! Only for abaplint, never installed: signatures of a released SAP interface, types are simplified
 INTERFACE if_rap_query_request PUBLIC.
-  TYPES tt_sort_elements TYPE string_table. TYPES tt_parameters TYPE string_table. TYPES tt_requested_elements TYPE string_table.
+  TYPES: BEGIN OF ty_sort_element, element_name TYPE string, descending TYPE abap_bool, END OF ty_sort_element.
+  TYPES tt_sort_elements TYPE STANDARD TABLE OF ty_sort_element WITH EMPTY KEY.
+  TYPES tt_parameters TYPE string_table. TYPES tt_requested_elements TYPE string_table.
   METHODS get_entity_id
     RETURNING VALUE(rv_entity_id) TYPE string.
   METHODS is_data_requested

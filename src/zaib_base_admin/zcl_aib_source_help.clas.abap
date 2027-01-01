@@ -47,6 +47,12 @@ CLASS zcl_aib_source_help IMPLEMENTATION.
       rows = VALUE #( FOR source IN sources( class_name = class_name names = names )
                       ( sourcename = source-name classname = class_name description = source-description ) ).
     ENDIF.
+    " SAP refuses the whole request if it asks for an order and nobody reads it
+    DATA(order) = VALUE abap_sortorder_tab( FOR element IN io_request->get_sort_elements( )
+                                            ( name = to_upper( element-element_name ) descending = element-descending ) ).
+    IF order IS NOT INITIAL.
+      SORT rows BY (order).
+    ENDIF.
     IF io_request->is_total_numb_of_rec_requested( ) = abap_true.
       io_response->set_total_number_of_records( lines( rows ) ).
     ENDIF.
