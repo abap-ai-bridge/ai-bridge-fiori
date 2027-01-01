@@ -46,6 +46,7 @@ The labels are in English and German, the language of the logon decides. For all
 2. Select `Toolset`, `Tool`, `AccessPoint` or `ObjectLock` and choose *Preview*.
 3. Create a toolset and release it.
 4. Create a tool with toolset, CDS view and description, then *Add Fields of the View*. Give at least one field the role *Mandatory filter*, save and release.
+   Or choose *Create from Service* in the list of tools: it creates a draft tool for each view of a service definition, see [the guide](docs/maintenance-app.md#create-tools-from-a-service-definition).
 5. Create an access point. A server gets toolsets, a process gets single tools that are switched on. Save and release. The kind cannot be changed after the first save.
 
 A new entry starts as a draft that no client sees. *Release* checks view, access control, fields and mandatory filter. A released tool is checked again with every change. *Add Fields of the View* works only in edit mode, so nobody offers new fields to the AI without having seen them. Only entries in status draft can be deleted, a toolset only without tools and access points, a tool only if no process has it.

@@ -11,6 +11,7 @@ annotate entity ZC_AIB_ToolTP with
                  targetElement: '_Field', targetQualifier: 'ByPosition' } ]
   @EndUserText.label: 'Tool'
   @UI: { lineItem: [ { position: 10, importance: #HIGH },
+                   { type: #FOR_ACTION, dataAction: 'createFromService', label: 'Create from Service' },
                    { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
                    { type: #FOR_ACTION, dataAction: 'deprecate', label: 'Deprecate' },
                    { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },

@@ -90,6 +90,61 @@ The finished demo tool looks like this:
 
 A tool with its own code has its class in *Handler Class* and its key in *CDS View or Tool Key*. It has no fields. See [Tools with their own code](https://github.com/abap-ai-bridge/ai-bridge-base#tools-with-their-own-code).
 
+## Create tools from a service definition
+
+**On premise you also need [ai-bridge-fiori-onprem](https://github.com/abap-ai-bridge/ai-bridge-fiori-onprem)**. Without it the app only finds service definitions in software components for ABAP Cloud, such as `ZLOCAL`. Services in normal customer packages (software component `HOME`) and services of SAP are then `not found`.
+
+If there is a service definition for your data already, for example of a Fiori app, the app can create a tool for each of its views. Nothing is generated: you get the same tools as above, with the fields filled in.
+
+1. Open `Tool` and choose *Create from Service* above the list.
+2. Fill in the dialog:
+
+   | Field | Meaning |
+   | --- | --- |
+   | Toolset | must exist, all new tools belong to it |
+   | Service Definition | for example `ZUI_MY_ORDERS`, not the service binding |
+   | Only This Entity | name in the service or name of the view. Empty: all entities |
+   | Start of the Tool Names | empty: name of the toolset. `shop` and the entity `SalesOrder` become `shop_sales_order` |
+
+   ![Dialog Create from Service with toolset, service definition, entity and start of the tool names](images/tool-from-service-dialog.png)
+
+3. Confirm. If the app has a warning, it shows it and asks once more, nothing is saved until you agree. Then it shows the transport request.
+
+   ![Warning that a tool cannot be released without an access control with #MANDATORY](images/tool-from-service-warning.png)
+
+4. Choose *Go* to see the new tools. The list does not refresh itself. They have the status *Draft*, so no AI can call them yet.
+5. Open each tool, choose *Edit* and go through it as in [Create a tool on a CDS view](#create-a-tool-on-a-cds-view): improve the description, delete fields that the AI must not see, set the filters. Then release it. Delete the tools that you do not need.
+
+The new tool for the bookings of SAP's flight service:
+
+![Draft shop_booking with 13 fields, travelID is the mandatory filter and bookingID an optional one](images/tool-from-service-draft.png)
+
+What the app fills in:
+
+| Value | Comes from |
+| --- | --- |
+| Name for the AI | name of the field in the view |
+| Description for the AI, tool | name of the entity and the mandatory filter, in English. Replace it by a better text |
+| Description for the AI, field | label of the field in the language of your logon. Without a label in this language: the words of the field name |
+| Mandatory filter | first key field |
+| Optional filter | the other key fields |
+| Leading Zeros | data type of the field |
+
+So an order tool finds one order, and an item tool finds all items of an order. For a search by other fields, change the roles. Numbers and UUIDs cannot be filters: a tool without another key field gets no mandatory filter, and you choose one before the release.
+
+**Cannot be released, no access control with #MANDATORY:** many views for apps have `#CHECK` or `#NOT_REQUIRED`. The app creates the draft anyway and says so in this dialog, later the draft itself does not show it. *Release* refuses it, because such a view may show all rows to everybody. Create your own view on top of it with the same field names, an access control and `#MANDATORY`, and enter it in the tool as *CDS View or Tool Key*. Then release the tool. This also affects the value helps of a service: delete these drafts, or create the tools one by one with *Only This Entity*.
+
+The app skips an entity and tells you why:
+
+| Reason | What you can do |
+| --- | --- |
+| `View ... is not released for ABAP Cloud.` | SAP view without release. A tool cannot read it, even if it has an access control. Create your own view on top of a released SAP view, with an access control and `#MANDATORY` |
+| `a tool of this name exists already` | nothing is overwritten. Use another start for the names if you want a second tool |
+| `tool name longer than 40 characters` | use a shorter start for the names |
+| `view with parameters`, `custom entity`, `not a view` | no tool is possible at the moment |
+
+The tool reads the view and not the OData service. Logic of the service is missing: fields that are calculated by a class (virtual elements) are left out, and filters that the service adds do not apply. Later changes of the service definition do not change the tools. To get tools for new entities, run it again.
+
 ## Create an access point
 
 ![List with two servers and one process](images/access-point-list.png)

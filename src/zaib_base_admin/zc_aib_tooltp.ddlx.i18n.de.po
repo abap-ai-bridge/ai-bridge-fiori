@@ -23,6 +23,9 @@ msgstr "Geändert von"
 msgid "Changed On"
 msgstr "Geändert am"
 
+msgid "Create from Service"
+msgstr "Aus Service anlegen"
+
 msgid "Deprecate"
 msgstr "Als veraltet kennzeichnen"
 

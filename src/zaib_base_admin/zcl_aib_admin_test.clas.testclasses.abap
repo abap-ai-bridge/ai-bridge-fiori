@@ -70,6 +70,18 @@ CLASS ltcl_tool DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
     METHODS failed_recording_stops_saving FOR TESTING.
     METHODS saves_without_transports FOR TESTING.
     METHODS closed_client_is_not_changed FOR TESTING.
+    "! Runs the wizard and returns all its messages
+    METHODS create_from_service
+      IMPORTING toolset       TYPE zaib_toolset-toolset DEFAULT 'TEST'
+                service       TYPE csequence DEFAULT 'ZUI_AIB_ADMIN'
+                entity        TYPE csequence OPTIONAL
+      EXPORTING has_failed    TYPE abap_bool
+                text          TYPE string.
+    METHODS service_creates_drafts FOR TESTING.
+    METHODS service_twice_changes_nothing FOR TESTING.
+    METHODS service_tool_can_be_released FOR TESTING.
+    METHODS service_needs_toolset FOR TESTING.
+    METHODS service_unprotected_entity FOR TESTING.
 ENDCLASS.
 CLASS ltcl_tool IMPLEMENTATION.
   METHOD class_setup.
@@ -325,6 +337,151 @@ CLASS ltcl_tool IMPLEMENTATION.
       WITH VALUE #( ( %cid = 'T' toolname = 'test_orders' toolset = 'TEST' description = 'Test' ) )
       FAILED DATA(failed).
     cl_abap_unit_assert=>assert_not_initial( failed-tool ).
+  ENDMETHOD.
+  METHOD create_from_service.
+    CLEAR text.
+    " Without ai-bridge-fiori-onprem the service is invisible if it lies in the software component HOME
+    IF zcl_aib_service_reader=>get( )->service_definition( 'ZUI_AIB_ADMIN' )->exists( ) = abap_false.
+      cl_abap_unit_assert=>skip( `The XCO library for ABAP Cloud does not see ZUI_AIB_ADMIN` ).
+    ENDIF.
+    MODIFY ENTITIES OF zr_aib_tooltp
+      ENTITY tool EXECUTE createfromservice
+      FROM VALUE #( ( %cid   = 'S'
+                      %param = VALUE #( toolset           = toolset
+                                        servicedefinition = service
+                                        entityname        = entity
+                                        %control          = VALUE #( toolset           = if_abap_behv=>mk-on
+                                                                     servicedefinition = if_abap_behv=>mk-on
+                                                                     entityname        = if_abap_behv=>mk-on ) ) ) )
+      FAILED DATA(failed) REPORTED DATA(reported).
+    has_failed = xsdbool( failed-tool IS NOT INITIAL ).
+    LOOP AT reported-tool INTO DATA(message) WHERE %msg IS BOUND.
+      text = |{ text }{ message-%msg->if_message~get_text( ) };|.
+    ENDLOOP.
+  ENDMETHOD.
+  METHOD service_creates_drafts.
+    create_from_service( IMPORTING has_failed = DATA(has_failed) text = DATA(text) ).
+    cl_abap_unit_assert=>assert_false( act = has_failed msg = text ).
+    " The value helps of the service are open to everybody
+    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*Cannot be released, no access control with ##MANDATORY*` ).
+    cl_abap_unit_assert=>assert_initial( commit( ) ).
+    SELECT SINGLE FROM zaib_tool FIELDS toolset, class_name, source, status, max_rows
+      WHERE tool_name = 'test_object_lock' INTO @DATA(tool).
+    cl_abap_unit_assert=>assert_equals( act = tool-toolset exp = 'TEST' ).
+    cl_abap_unit_assert=>assert_equals( act = tool-class_name exp = 'ZCL_AIB_TOOL_VIEW' ).
+    cl_abap_unit_assert=>assert_equals( act = tool-source exp = 'ZC_AIB_LOCKTP' ).
+    cl_abap_unit_assert=>assert_equals( act = tool-status exp = zif_aib_catalog=>status-draft ).
+    cl_abap_unit_assert=>assert_equals( act = tool-max_rows exp = 50 ).
+  ENDMETHOD.
+  METHOD service_twice_changes_nothing.
+    create_from_service( entity = `Field` ).
+    cl_abap_unit_assert=>assert_initial( commit( ) ).
+    create_from_service( EXPORTING entity = `Field` IMPORTING has_failed = DATA(has_failed) text = DATA(text) ).
+    cl_abap_unit_assert=>assert_true( has_failed ).
+    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*exists already: Field*` ).
+  ENDMETHOD.
+  METHOD service_tool_can_be_released.
+    create_from_service( entity = `Field` ).
+    cl_abap_unit_assert=>assert_initial( commit( ) ).
+    MODIFY ENTITIES OF zr_aib_tooltp
+      ENTITY tool EXECUTE release FROM VALUE #( ( toolname = 'test_field' ) ) FAILED DATA(failed).
+    cl_abap_unit_assert=>assert_initial( failed-tool ).
+    cl_abap_unit_assert=>assert_initial( commit( ) ).
+  ENDMETHOD.
+  METHOD service_needs_toolset.
+    create_from_service( EXPORTING toolset = 'NONE' IMPORTING has_failed = DATA(has_failed) text = DATA(text) ).
+    cl_abap_unit_assert=>assert_true( has_failed ).
+    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*does not exist*` ).
+  ENDMETHOD.
+  METHOD service_unprotected_entity.
+    create_from_service( EXPORTING entity = `StatusHelp` IMPORTING has_failed = DATA(has_failed) text = DATA(text) ).
+    cl_abap_unit_assert=>assert_false( act = has_failed msg = text ).
+    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*Cannot be released*##MANDATORY: StatusHelp*` ).
+    cl_abap_unit_assert=>assert_initial( commit( ) ).
+    MODIFY ENTITIES OF zr_aib_tooltp
+      ENTITY tool EXECUTE release FROM VALUE #( ( toolname = 'test_status_help' ) ) FAILED DATA(failed).
+    cl_abap_unit_assert=>assert_initial( failed-tool ).
+    cl_abap_unit_assert=>assert_char_cp( act = commit( ) exp = `*needs an access control*` ).
+  ENDMETHOD.
+ENDCLASS.
+
+"! Reads the real service definition of the maintenance app
+CLASS ltcl_service_tools DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
+  PRIVATE SECTION.
+    METHODS propose
+      IMPORTING entity        TYPE csequence
+      RETURNING VALUE(result) TYPE zcl_aib_service_tools=>ty_proposal
+      RAISING   zcx_aib_tool.
+    METHODS names FOR TESTING.
+    METHODS keys_are_filters FOR TESTING RAISING zcx_aib_tool.
+    METHODS names_and_labels FOR TESTING RAISING zcx_aib_tool.
+    METHODS finds_entity_by_view FOR TESTING RAISING zcx_aib_tool.
+    METHODS unprotected_view FOR TESTING RAISING zcx_aib_tool.
+    METHODS unknown_service FOR TESTING.
+    METHODS unknown_entity FOR TESTING.
+ENDCLASS.
+CLASS ltcl_service_tools IMPLEMENTATION.
+  METHOD propose.
+    " Without ai-bridge-fiori-onprem the service is invisible if it lies in the software component HOME
+    IF zcl_aib_service_reader=>get( )->service_definition( 'ZUI_AIB_ADMIN' )->exists( ) = abap_false.
+      cl_abap_unit_assert=>skip( `The XCO library for ABAP Cloud does not see ZUI_AIB_ADMIN` ).
+    ENDIF.
+    DATA(proposals) = NEW zcl_aib_service_tools( )->propose( service = `ZUI_AIB_ADMIN` entity = entity prefix = `TEST` ).
+    cl_abap_unit_assert=>assert_equals( act = lines( proposals ) exp = 1 ).
+    result = proposals[ 1 ].
+  ENDMETHOD.
+  METHOD names.
+    DATA(cut) = NEW zcl_aib_service_tools( ).
+    cl_abap_unit_assert=>assert_equals( act = cut->tool_name( prefix = `DEMO` entity = `SalesOrderItem` )
+                                        exp = `demo_sales_order_item` ).
+    cl_abap_unit_assert=>assert_equals( act = cut->tool_name( prefix = `my-Shop_` entity = `ZC_Item` )
+                                        exp = `my_shop_zc_item` ).
+    cl_abap_unit_assert=>assert_equals( act = cut->json_name( `SalesOrder` ) exp = `salesOrder` ).
+    cl_abap_unit_assert=>assert_equals( act = cut->json_name( `ID` ) exp = `id` ).
+    cl_abap_unit_assert=>assert_equals( act = cut->json_name( `x` ) exp = `x` ).
+    cl_abap_unit_assert=>assert_equals( act = cut->words( `TravelID` ) exp = `Travel ID` ).
+    cl_abap_unit_assert=>assert_equals( act = cut->words( `BPCustomerName` ) exp = `BP Customer Name` ).
+    cl_abap_unit_assert=>assert_initial( cut->words( `CUSTOMER` ) ).
+  ENDMETHOD.
+  METHOD keys_are_filters.
+    DATA(fields) = propose( `Field` )-fields.
+    cl_abap_unit_assert=>assert_equals( act = fields[ field_name = 'TOOLNAME' ]-role exp = 'R' ).
+    cl_abap_unit_assert=>assert_equals( act = fields[ field_name = 'FIELDNAME' ]-role exp = 'O' ).
+    cl_abap_unit_assert=>assert_initial( fields[ field_name = 'JSONNAME' ]-role ).
+  ENDMETHOD.
+  METHOD names_and_labels.
+    DATA(proposal) = propose( `Toolset` ).
+    cl_abap_unit_assert=>assert_initial( proposal-problem ).
+    cl_abap_unit_assert=>assert_equals( act = proposal-tool_name exp = 'test_toolset' ).
+    cl_abap_unit_assert=>assert_equals( act = proposal-description exp = 'Reads Toolset by toolset' ).
+    DATA(field) = proposal-fields[ field_name = 'LASTCHANGEDBY' ].
+    cl_abap_unit_assert=>assert_equals( act = field-json_name exp = 'lastChangedBy' ).
+    cl_abap_unit_assert=>assert_not_initial( field-text ).
+  ENDMETHOD.
+  METHOD finds_entity_by_view.
+    cl_abap_unit_assert=>assert_equals( act = propose( `zc_aib_locktp` )-entity exp = `ObjectLock` ).
+  ENDMETHOD.
+  METHOD unprotected_view.
+    DATA(proposal) = propose( `StatusHelp` ).
+    cl_abap_unit_assert=>assert_initial( proposal-problem ).
+    cl_abap_unit_assert=>assert_char_cp( act = proposal-warning exp = `*##MANDATORY*` ).
+    cl_abap_unit_assert=>assert_not_initial( proposal-fields ).
+  ENDMETHOD.
+  METHOD unknown_service.
+    TRY.
+        NEW zcl_aib_service_tools( )->propose( service = `ZUI_AIB_NONE` prefix = `TEST` ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH zcx_aib_tool INTO DATA(error).
+        cl_abap_unit_assert=>assert_char_cp( act = error->get_text( ) exp = `*not found*` ).
+    ENDTRY.
+  ENDMETHOD.
+  METHOD unknown_entity.
+    TRY.
+        propose( `Nothing` ).
+        cl_abap_unit_assert=>fail( ).
+      CATCH zcx_aib_tool INTO DATA(error).
+        cl_abap_unit_assert=>assert_char_cp( act = error->get_text( ) exp = `*has no entity*` ).
+    ENDTRY.
   ENDMETHOD.
 ENDCLASS.
 
