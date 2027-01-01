@@ -964,6 +964,9 @@ CLASS ltd_help_request IMPLEMENTATION.
   METHOD if_rap_query_request~get_paging.
     ro_paging = me.
   ENDMETHOD.
+  METHOD if_rap_query_request~get_search_expression.
+    CLEAR rv_search_expression.
+  ENDMETHOD.
   METHOD if_rap_query_request~get_sort_elements.
     rt_sort_elements = VALUE #( ( element_name = `SOURCENAME` descending = abap_true ) ).
   ENDMETHOD.
