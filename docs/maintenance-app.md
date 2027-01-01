@@ -253,7 +253,7 @@ The access point wins over its toolsets. A change works from the next call on. D
 
 ## Data protection
 
-A toolset can hide real values from the AI. It is off by default, and nothing changes as long as it is off. **It has not run in an SAP system yet.**
+A toolset can hide real values from the AI. It is off by default, and nothing changes as long as it is off. It has been tested on ABAP Platform 2023, but not with a real model yet.
 
 With *Data Protection* at the toolset the AI gets placeholders such as `CUSTOMER_K7M2QX` and works with them. The person gets the answer with the real values. You decide for each field of a tool what the AI sees, in the column *Data Protection*:
 
