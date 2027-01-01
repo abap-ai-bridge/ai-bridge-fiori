@@ -1,0 +1,92 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Access Point',
+                     typeNamePlural: 'Access Points',
+                     title: { type: #STANDARD, value: 'AccessId' },
+                     description: { type: #STANDARD, value: 'Description' } },
+       presentationVariant: [ { sortOrder: [ { by: 'AccessId', direction: #ASC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_AccessTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Access Point', position: 10 },
+               { id: 'Toolsets', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Toolsets (Server)', position: 20,
+                 targetElement: '_Toolset' },
+               { id: 'Tools', purpose: #STANDARD, type: #LINEITEM_REFERENCE, label: 'Tools (Process)', position: 30,
+                 targetElement: '_Tool' } ]
+  @EndUserText.label: 'Access Point'
+  @EndUserText.quickInfo: 'For a server this is the last part of its address'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH },
+                   { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                   { type: #FOR_ACTION, dataAction: 'deprecate', label: 'Deprecate' },
+                   { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
+                   { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
+         identification: [ { position: 10 },
+                         { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                         { type: #FOR_ACTION, dataAction: 'deprecate', label: 'Deprecate' },
+                         { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
+                         { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
+         selectionField: [ { position: 10 } ] }
+  AccessId;
+
+  @EndUserText.label: 'Kind'
+  @EndUserText.quickInfo: 'Cannot be changed after the first save'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ],
+         selectionField: [ { position: 20 } ],
+         textArrangement: #TEXT_ONLY }
+  Kind;
+
+  @EndUserText.label: 'Description'
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ] }
+  Description;
+
+  @EndUserText.label: 'Status'
+  @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
+         identification: [ { position: 40 } ],
+         selectionField: [ { position: 30 } ],
+         textArrangement: #TEXT_ONLY }
+  Status;
+
+  @EndUserText.label: 'Offers Writing Tools'
+  @EndUserText.quickInfo: 'Only for servers. Users still need their own authorization for each writing tool'
+  @UI: { lineItem: [ { position: 50, importance: #HIGH, cssDefault.width: '11em' } ],
+         identification: [ { position: 50 } ] }
+  MayWrite;
+
+  @EndUserText.label: 'Calls per Minute'
+  @EndUserText.quickInfo: 'Per user, 0 means 30'
+  @UI: { identification: [ { position: 60 } ] }
+  CallsPerMin;
+
+  @EndUserText.label: 'Language of the Texts'
+  @EndUserText.quickInfo: 'The AI gets the tool descriptions in this language'
+  @UI: { identification: [ { position: 70 } ] }
+  Language;
+
+  @EndUserText.label: 'Instructions for the AI'
+  @EndUserText.quickInfo: 'Text about all tools of this access point'
+  @UI: { identification: [ { position: 80 } ],
+         multiLineText: true }
+  Instructions;
+
+  @EndUserText.label: 'Responsible'
+  @UI: { identification: [ { position: 90 } ] }
+  Responsible;
+
+  @EndUserText.label: 'Changed By'
+  @UI: { identification: [ { position: 100 } ] }
+  LastChangedBy;
+
+  @EndUserText.label: 'Changed On'
+  @UI: { lineItem: [ { position: 110, importance: #HIGH } ],
+         identification: [ { position: 110 } ] }
+  LastChangedAt;
+
+  @UI.hidden: true
+  KindName;
+
+  @UI.hidden: true
+  StatusName;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

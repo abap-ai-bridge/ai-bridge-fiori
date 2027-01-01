@@ -1,0 +1,45 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Object Lock',
+                     typeNamePlural: 'Locks',
+                     title: { type: #STANDARD, value: 'ObjectName' },
+                     description: { type: #STANDARD, value: 'Reason' } },
+       presentationVariant: [ { sortOrder: [ { by: 'LockedAt', direction: #DESC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_LockTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Object Lock', position: 10 } ]
+  @EndUserText.label: 'Kind'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH },
+                   { type: #FOR_ACTION, dataAction: 'setLock', label: 'Lock' },
+                   { type: #FOR_ACTION, dataAction: 'removeLock', label: 'Unlock' } ],
+         identification: [ { position: 10 } ],
+         selectionField: [ { position: 10 } ],
+         textArrangement: #TEXT_ONLY }
+  ObjectKind;
+
+  @EndUserText.label: 'Name'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ],
+         selectionField: [ { position: 20 } ] }
+  ObjectName;
+
+  @EndUserText.label: 'Reason'
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ] }
+  Reason;
+
+  @EndUserText.label: 'Locked By'
+  @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
+         identification: [ { position: 40 } ] }
+  LockedBy;
+
+  @EndUserText.label: 'Locked On'
+  @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
+         identification: [ { position: 50 } ] }
+  LockedAt;
+
+  @UI.hidden: true
+  ObjectNameUpper;
+
+  @UI.hidden: true
+  ObjectKindName;
+}

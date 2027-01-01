@@ -1,0 +1,56 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Field',
+                     typeNamePlural: 'Fields',
+                     title: { type: #STANDARD, value: 'FieldName' },
+                     description: { type: #STANDARD, value: 'FieldText' } },
+       presentationVariant: [ { qualifier: 'ByPosition', sortOrder: [ { by: 'FieldPosition', direction: #ASC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_ToolFieldTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Field', position: 10 } ]
+  @UI.hidden: true
+  ToolName;
+
+  @EndUserText.label: 'Field of the View'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ] }
+  FieldName;
+
+  @EndUserText.label: 'Position'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH } ],
+         identification: [ { position: 10 } ] }
+  FieldPosition;
+
+  @EndUserText.label: 'Name for the AI'
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ] }
+  JsonName;
+
+  @EndUserText.label: 'Role'
+  @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
+         identification: [ { position: 40 } ],
+         textArrangement: #TEXT_ONLY }
+  FieldRole;
+
+  @EndUserText.label: 'Filter'
+  @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
+         identification: [ { position: 50 } ],
+         textArrangement: #TEXT_ONLY }
+  FilterKind;
+
+  @EndUserText.label: 'Leading Zeros'
+  @EndUserText.quickInfo: 'Adds and removes leading zeros, for example of customer numbers'
+  @UI: { lineItem: [ { position: 60, importance: #HIGH, cssDefault.width: '8em' } ],
+         identification: [ { position: 60 } ] }
+  IsAlpha;
+
+  @EndUserText.label: 'Description for the AI'
+  @UI: { lineItem: [ { position: 70, importance: #HIGH } ],
+         identification: [ { position: 70 } ] }
+  FieldText;
+
+  @UI.hidden: true
+  FieldRoleName;
+
+  @UI.hidden: true
+  FilterKindName;
+}

@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Objects That Can Be Locked'
+@MappingRole: true
+define role ZI_AIB_LOCKOBJECTVH {
+  grant select on ZI_AIB_LockObjectVH
+    where ( ObjectKind, ObjectNameUpper ) = aspect pfcg_auth( ZAIB_LOCK, ZAIB_LKIN, ZAIB_LNAM, ACTVT = '05' );
+}

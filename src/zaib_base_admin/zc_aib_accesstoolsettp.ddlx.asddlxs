@@ -1,0 +1,22 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Toolset',
+                     typeNamePlural: 'Toolsets',
+                     title: { type: #STANDARD, value: 'Toolset' },
+                     description: { type: #STANDARD, value: 'Description' } },
+       presentationVariant: [ { sortOrder: [ { by: 'Toolset', direction: #ASC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_AccessToolsetTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Toolset', position: 10 } ]
+  @UI.hidden: true
+  AccessId;
+
+  @EndUserText.label: 'Toolset'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH } ],
+         identification: [ { position: 10 } ] }
+  Toolset;
+
+  @EndUserText.label: 'Description'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ] }
+  Description;
+}

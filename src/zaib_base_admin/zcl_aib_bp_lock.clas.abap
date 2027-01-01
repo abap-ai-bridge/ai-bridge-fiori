@@ -1,0 +1,5 @@
+"! Behavior of ZR_AIB_LockTP
+CLASS zcl_aib_bp_lock DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_aib_locktp.
+ENDCLASS.
+CLASS zcl_aib_bp_lock IMPLEMENTATION.
+ENDCLASS.

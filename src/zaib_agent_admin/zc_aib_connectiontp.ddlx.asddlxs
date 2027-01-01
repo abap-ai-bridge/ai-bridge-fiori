@@ -1,0 +1,83 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Connection',
+                     typeNamePlural: 'Connections',
+                     title: { type: #STANDARD, value: 'ConnectionId' },
+                     description: { type: #STANDARD, value: 'Description' } },
+       presentationVariant: [ { sortOrder: [ { by: 'ConnectionId', direction: #ASC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_ConnectionTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Connection', position: 10 } ]
+  @EndUserText.label: 'Connection'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH },
+                   { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                   { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
+                   { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
+         identification: [ { position: 10 },
+                         { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                         { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
+                         { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
+         selectionField: [ { position: 10 } ] }
+  ConnectionId;
+
+  @EndUserText.label: 'Description'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ] }
+  Description;
+
+  @EndUserText.label: 'Format'
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ],
+         textArrangement: #TEXT_ONLY }
+  ApiFormat;
+
+  @EndUserText.label: 'Destination (SM59)'
+  @EndUserText.quickInfo: 'After a change the API key must be entered again'
+  @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
+         identification: [ { position: 40 } ] }
+  Destination;
+
+  @EndUserText.label: 'Path'
+  @EndUserText.quickInfo: 'Empty means the standard path of the format. After a change the API key must be entered again'
+  @UI: { identification: [ { position: 50 } ] }
+  UrlPath;
+
+  @EndUserText.label: 'Sign-In'
+  @EndUserText.quickInfo: 'Enter the API key with report ZAIB_LLM_KEY_SET'
+  @UI: { lineItem: [ { position: 60, importance: #HIGH } ],
+         identification: [ { position: 60 } ],
+         textArrangement: #TEXT_ONLY }
+  AuthMode;
+
+  @EndUserText.label: 'Timeout in Seconds'
+  @EndUserText.quickInfo: '0 means 300'
+  @UI: { identification: [ { position: 70 } ] }
+  TimeoutSeconds;
+
+  @EndUserText.label: 'Status'
+  @UI: { lineItem: [ { position: 80, importance: #HIGH } ],
+         identification: [ { position: 80 } ],
+         selectionField: [ { position: 20 } ],
+         textArrangement: #TEXT_ONLY }
+  Status;
+
+  @EndUserText.label: 'Changed By'
+  @UI: { identification: [ { position: 100 } ] }
+  LastChangedBy;
+
+  @EndUserText.label: 'Changed On'
+  @UI: { lineItem: [ { position: 110, importance: #HIGH } ],
+         identification: [ { position: 110 } ] }
+  LastChangedAt;
+
+  @UI.hidden: true
+  ApiFormatName;
+
+  @UI.hidden: true
+  AuthModeName;
+
+  @UI.hidden: true
+  StatusName;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

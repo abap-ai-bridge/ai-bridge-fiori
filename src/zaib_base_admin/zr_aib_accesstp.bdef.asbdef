@@ -1,0 +1,110 @@
+managed implementation in class zcl_aib_bp_access unique;
+// Not strict ( 2 ): the transport API writes and commits in recordChanges, which strict ( 2 ) ends with a dump
+strict;
+with draft;
+
+define behavior for ZR_AIB_AccessTP alias Access
+persistent table zaib_access
+draft table zaib_d_access
+lock master total etag LastChangedAt
+authorization master ( global, instance )
+etag master LocalLastChangedAt
+{
+  // AUTHORITY-CHECK is not allowed while saving, so everything is checked when it is entered
+  create ( precheck );
+  update;
+  delete ( features : instance );
+  association _Toolset { create ( precheck ); with draft; }
+  association _Tool { create ( precheck ); with draft; }
+
+  field ( mandatory : create, readonly : update ) AccessId;
+  field ( mandatory ) Description;
+  // A server never becomes a process: it would lose its tools and could be called by other people
+  field ( features : instance ) Kind;
+  field ( readonly ) Status, LastChangedBy, LastChangedAt, LocalLastChangedAt;
+
+  // The status only changes here, so an access point cannot be released by accident
+  action ( features : instance, authorization : update ) release result [1] $self;
+  action ( features : instance, authorization : update ) deprecate result [1] $self;
+  action ( features : instance, authorization : update ) withdraw result [1] $self;
+  action ( features : instance, authorization : update ) backToDraft result [1] $self;
+
+  determination setDefaults on modify { create; }
+  validation validateAccess on save { create; update; }
+  // Not in Prepare: only what is really saved belongs into a request
+  validation recordChanges on save { create; update; delete; }
+
+  draft action Resume;
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft determine action Prepare
+  {
+    validation validateAccess;
+  }
+
+  mapping for zaib_access
+    {
+      AccessId           = access_id;
+      Kind               = kind;
+      Status             = status;
+      Language           = langu;
+      CallsPerMin        = calls_per_min;
+      MayWrite           = may_write;
+      Responsible        = responsible;
+      Description        = description;
+      Instructions       = instructions;
+      LastChangedBy      = last_changed_by;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+    }
+}
+
+define behavior for ZR_AIB_AccessToolsetTP alias AssignedToolset
+persistent table zaib_acc_toolset
+draft table zaib_d_accset
+lock dependent by _Access
+authorization dependent by _Access
+etag dependent by _Access
+{
+  update;
+  delete;
+  association _Access { with draft; }
+
+  field ( readonly ) AccessId;
+  field ( mandatory : create, readonly : update ) Toolset;
+
+  // Counts as a change of the access point, so validateAccess runs again
+  determination touchAccess on modify { create; update; delete; }
+
+  mapping for zaib_acc_toolset
+    {
+      AccessId = access_id;
+      Toolset  = toolset;
+    }
+}
+
+define behavior for ZR_AIB_AccessToolTP alias AssignedTool
+persistent table zaib_acc_tool
+draft table zaib_d_acctool
+lock dependent by _Access
+authorization dependent by _Access
+etag dependent by _Access
+{
+  update ( precheck );
+  delete;
+  association _Access { with draft; }
+
+  field ( readonly ) AccessId;
+  field ( mandatory : create, readonly : update ) ToolName;
+
+  determination touchAccess on modify { create; update; delete; }
+
+  mapping for zaib_acc_tool
+    {
+      AccessId    = access_id;
+      ToolName    = tool_name;
+      IsEnabled   = enabled;
+      IsMandatory = mandatory;
+    }
+}

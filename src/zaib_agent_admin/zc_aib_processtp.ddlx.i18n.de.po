@@ -1,0 +1,36 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Changed By"
+msgstr "Geändert von"
+
+msgid "Changed On"
+msgstr "Geändert am"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Maximum Model Calls"
+msgstr "Max. Modellaufrufe"
+
+msgid "Maximum Tokens"
+msgstr "Max. Tokens"
+
+msgid "Model Alias"
+msgstr "Modellalias"
+
+msgid "Per run, 0 means the default"
+msgstr "Pro Lauf, 0 bedeutet Standardwert"
+
+msgid "Per run, checked after each model call. 0 means the default"
+msgstr "Pro Lauf, Prüfung nach jedem Modellaufruf. 0 bedeutet Standardwert"
+
+msgid "Process"
+msgstr "Prozess"
+
+msgid "Processes"
+msgstr "Prozesse"

@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Maintain Toolset'
+@MappingRole: true
+define role ZC_AIB_TOOLSETTP {
+  grant select on ZC_AIB_ToolsetTP
+    where inheriting conditions from entity ZR_AIB_ToolsetTP;
+}

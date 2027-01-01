@@ -1,0 +1,95 @@
+managed implementation in class zcl_aib_bp_tool unique;
+// Not strict ( 2 ): the transport API writes and commits in recordChanges, which strict ( 2 ) ends with a dump
+strict;
+with draft;
+
+define behavior for ZR_AIB_ToolTP alias Tool
+persistent table zaib_tool
+draft table zaib_d_tool
+lock master total etag LastChangedAt
+authorization master ( global, instance )
+etag master LocalLastChangedAt
+{
+  // AUTHORITY-CHECK is not allowed while saving, so the toolset is checked when it is entered
+  create ( precheck );
+  update ( precheck );
+  delete ( features : instance );
+  association _Field { create; with draft; }
+
+  field ( mandatory : create, readonly : update ) ToolName;
+  field ( mandatory ) Toolset, Description;
+  field ( readonly ) Status, LastChangedBy, LastChangedAt, LocalLastChangedAt;
+
+  // The status only changes here, so a tool cannot be released by accident
+  action ( features : instance, authorization : update ) release result [1] $self;
+  action ( features : instance, authorization : update ) deprecate result [1] $self;
+  action ( features : instance, authorization : update ) withdraw result [1] $self;
+  action ( features : instance, authorization : update ) backToDraft result [1] $self;
+  // Only in a draft: on the active tool all fields of the view would be offered to the AI at once
+  action ( features : instance, authorization : update ) addViewFields result [1] $self;
+
+  determination setDefaults on modify { create; }
+  validation validateTool on save { create; update; }
+  // Not in Prepare: only what is really saved belongs into a request
+  validation recordChanges on save { create; update; delete; }
+
+  side effects
+  {
+    action addViewFields affects entity _Field;
+  }
+
+  draft action Resume;
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft determine action Prepare
+  {
+    validation validateTool;
+  }
+
+  mapping for zaib_tool
+    {
+      ToolName           = tool_name;
+      Toolset            = toolset;
+      ClassName          = class_name;
+      SourceView         = source;
+      Status             = status;
+      MaxRows            = max_rows;
+      Description        = description;
+      LastChangedBy      = last_changed_by;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+    }
+}
+
+define behavior for ZR_AIB_ToolFieldTP alias Field
+persistent table zaib_tool_field
+draft table zaib_d_field
+lock dependent by _Tool
+authorization dependent by _Tool
+etag dependent by _Tool
+{
+  update;
+  delete;
+  association _Tool { with draft; }
+
+  field ( readonly ) ToolName;
+  field ( mandatory : create, readonly : update ) FieldName;
+  field ( mandatory ) JsonName;
+
+  determination setPosition on modify { create; }
+  // Counts as a change of the tool, so validateTool runs again
+  determination touchTool on modify { create; update; delete; }
+
+  mapping for zaib_tool_field
+    {
+      ToolName      = tool_name;
+      FieldName     = field_name;
+      FieldPosition = pos;
+      JsonName      = json_name;
+      FieldRole     = role;
+      IsAlpha       = is_alpha;
+      FilterKind    = filter_kind;
+      FieldText     = text;
+    }
+}

@@ -1,0 +1,63 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Add Fields of the View"
+msgstr "Felder des Views hinzufügen"
+
+msgid "Back to Draft"
+msgstr "Zurück zu Entwurf"
+
+msgid "CDS View or Tool Key"
+msgstr "CDS-View oder Tool-Schlüssel"
+
+msgid "CDS view, or the key of the tool in its handler class"
+msgstr "CDS-View oder Schlüssel des Tools in seiner Handler-Klasse"
+
+msgid "Changed By"
+msgstr "Geändert von"
+
+msgid "Changed On"
+msgstr "Geändert am"
+
+msgid "Deprecate"
+msgstr "Als veraltet kennzeichnen"
+
+msgid "Description for the AI"
+msgstr "Beschreibung für die KI"
+
+msgid "Fields"
+msgstr "Felder"
+
+msgid "Handler Class"
+msgstr "Handler-Klasse"
+
+msgid "Maximum Rows"
+msgstr "Max. Zeilen"
+
+msgid "Release"
+msgstr "Freigeben"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "The AI chooses the tool by this text"
+msgstr "Die KI wählt das Tool anhand dieses Textes aus"
+
+msgid "Tool"
+msgstr "Tool"
+
+msgid "Tools"
+msgstr "Tools"
+
+msgid "Toolset"
+msgstr "Toolset"
+
+msgid "Withdraw"
+msgstr "Zurückziehen"
+
+msgid "ZCL_AIB_TOOL_VIEW reads a CDS view"
+msgstr "ZCL_AIB_TOOL_VIEW liest einen CDS-View"

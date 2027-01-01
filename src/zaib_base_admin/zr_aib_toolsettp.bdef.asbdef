@@ -1,0 +1,51 @@
+managed implementation in class zcl_aib_bp_toolset unique;
+// Not strict ( 2 ): the transport API writes and commits in recordChanges, which strict ( 2 ) ends with a dump
+strict;
+with draft;
+
+define behavior for ZR_AIB_ToolsetTP alias Toolset
+persistent table zaib_toolset
+draft table zaib_d_toolset
+lock master total etag LastChangedAt
+authorization master ( global, instance )
+etag master LocalLastChangedAt
+{
+  // AUTHORITY-CHECK is not allowed while saving, so the toolset is checked when it is entered
+  create ( precheck );
+  update;
+  delete ( features : instance );
+
+  field ( mandatory : create, readonly : update ) Toolset;
+  field ( mandatory ) Description;
+  field ( readonly ) Status, LastChangedBy, LastChangedAt, LocalLastChangedAt;
+
+  action ( features : instance, authorization : update ) release result [1] $self;
+  action ( features : instance, authorization : update ) deprecate result [1] $self;
+  action ( features : instance, authorization : update ) withdraw result [1] $self;
+  action ( features : instance, authorization : update ) backToDraft result [1] $self;
+
+  determination setDefaults on modify { create; }
+  validation validateToolset on save { create; update; }
+  // Not in Prepare: only what is really saved belongs into a request
+  validation recordChanges on save { create; update; delete; }
+
+  draft action Resume;
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft determine action Prepare
+  {
+    validation validateToolset;
+  }
+
+  mapping for zaib_toolset
+    {
+      Toolset            = toolset;
+      Status             = status;
+      Responsible        = responsible;
+      Description        = description;
+      LastChangedBy      = last_changed_by;
+      LastChangedAt      = last_changed_at;
+      LocalLastChangedAt = local_last_changed_at;
+    }
+}

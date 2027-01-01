@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Maintain ToolField'
+@MappingRole: true
+define role ZC_AIB_TOOLFIELDTP {
+  grant select on ZC_AIB_ToolFieldTP
+    where inheriting conditions from entity ZR_AIB_ToolFieldTP;
+}

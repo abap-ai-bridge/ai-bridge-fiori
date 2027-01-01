@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Field of a Tool'
+@MappingRole: true
+define role ZR_AIB_TOOLFIELDTP {
+  grant select on ZR_AIB_ToolFieldTP
+    where ( _Tool.Toolset ) = aspect pfcg_auth( ZAIB_TOOL, ZAIB_TSET, ACTVT = '02' );
+}

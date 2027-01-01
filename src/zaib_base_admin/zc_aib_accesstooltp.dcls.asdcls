@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Maintain Tool of a Process'
+@MappingRole: true
+define role ZC_AIB_ACCESSTOOLTP {
+  grant select on ZC_AIB_AccessToolTP
+    where inheriting conditions from entity ZR_AIB_AccessToolTP;
+}

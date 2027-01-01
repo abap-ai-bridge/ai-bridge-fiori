@@ -1,0 +1,19 @@
+@EndUserText.label: 'AI Bridge: Maintenance'
+define service ZUI_AIB_ADMIN {
+  expose ZC_AIB_ToolTP       as Tool;
+  expose ZC_AIB_ToolFieldTP  as Field;
+  expose ZC_AIB_ToolsetTP    as Toolset;
+  expose ZC_AIB_AccessTP    as AccessPoint;
+  expose ZC_AIB_AccessToolsetTP as AssignedToolset;
+  expose ZC_AIB_AccessToolTP    as AssignedTool;
+  expose ZC_AIB_LockTP      as ObjectLock;
+  expose ZI_AIB_ToolsetVH    as ToolsetHelp;
+  expose ZI_AIB_StatusVH     as StatusHelp;
+  expose ZI_AIB_FieldRoleVH  as FieldRoleHelp;
+  expose ZI_AIB_FilterKindVH as FilterKindHelp;
+  expose ZI_AIB_AccessKindVH as AccessKindHelp;
+  expose ZI_AIB_ToolVH       as ToolHelp;
+  expose ZI_AIB_LockKindVH   as LockKindHelp;
+  expose ZI_AIB_LockObjectVH as LockObjectHelp;
+  expose I_Language          as LanguageHelp;
+}

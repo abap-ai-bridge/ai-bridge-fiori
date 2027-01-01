@@ -1,0 +1,39 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Back to Draft"
+msgstr "Zurück zu Entwurf"
+
+msgid "Changed By"
+msgstr "Geändert von"
+
+msgid "Changed On"
+msgstr "Geändert am"
+
+msgid "Deprecate"
+msgstr "Als veraltet kennzeichnen"
+
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Release"
+msgstr "Freigeben"
+
+msgid "Responsible"
+msgstr "Verantwortlich"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Toolset"
+msgstr "Toolset"
+
+msgid "Toolsets"
+msgstr "Toolsets"
+
+msgid "Withdraw"
+msgstr "Zurückziehen"

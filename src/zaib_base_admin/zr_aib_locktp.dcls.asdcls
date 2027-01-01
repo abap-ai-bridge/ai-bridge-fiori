@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Lock'
+@MappingRole: true
+define role ZR_AIB_LOCKTP {
+  grant select on ZR_AIB_LockTP
+    where ( ObjectKind, ObjectNameUpper ) = aspect pfcg_auth( ZAIB_LOCK, ZAIB_LKIN, ZAIB_LNAM, ACTVT = '03' );
+}

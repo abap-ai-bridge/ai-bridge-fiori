@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "rootLanguageVersion": "AC",
+  "fioriAuthContent": {
+    "AC": "ZAIB_FIORI_AUTH"
+  },
+  "references": [
+    {
+      "name": "Tool Base",
+      "url": "https://github.com/abap-ai-bridge/ai-bridge-base",
+      "optional": false
+    },
+    {
+      "name": "MCP Server",
+      "url": "https://github.com/abap-ai-bridge/ai-bridge-mcp",
+      "optional": false
+    },
+    {
+      "name": "Agent",
+      "url": "https://github.com/abap-ai-bridge/ai-bridge-agent",
+      "optional": false
+    }
+  ],
+  "repositories": [
+    {
+      "name": "Fiori",
+      "url": "https://github.com/abap-ai-bridge/ai-bridge-fiori",
+      "package": "ZAIB_FIORI",
+      "optional": false,
+      "dependsOn": [
+        "Tool Base",
+        "MCP Server",
+        "Agent"
+      ],
+      "description": "ABAP AI Bridge: maintenance apps and HTTP entry"
+    }
+  ]
+}
