@@ -126,6 +126,7 @@ The app skips an entity and tells you why:
 | Reason | What you can do |
 | --- | --- |
 | `no access control with #MANDATORY` | many views for apps have `#CHECK` or `#NOT_REQUIRED`. Change the view, or create your own view with an access control on top of it |
+| `View ... is not released for ABAP Cloud.` | SAP view without release. A tool cannot read it, even if it has an access control. Create your own view on top of a released SAP view, with an access control and `#MANDATORY` |
 | `a tool of this name exists already` | nothing is overwritten. Use another start for the names if you want a second tool |
 | `tool name longer than 40 characters` | use a shorter start for the names |
 | `view with parameters`, `custom entity`, `not a view` | no tool is possible at the moment |

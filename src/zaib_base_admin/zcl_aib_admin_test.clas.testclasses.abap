@@ -357,7 +357,7 @@ CLASS ltcl_tool IMPLEMENTATION.
     create_from_service( IMPORTING has_failed = DATA(has_failed) text = DATA(text) ).
     cl_abap_unit_assert=>assert_false( act = has_failed msg = text ).
     " The value helps of the service are open to everybody
-    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*no access control with #MANDATORY*` ).
+    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*no access control with ##MANDATORY*` ).
     cl_abap_unit_assert=>assert_initial( commit( ) ).
     SELECT SINGLE FROM zaib_tool FIELDS toolset, class_name, source, status, max_rows
       WHERE tool_name = 'test_object_lock' INTO @DATA(tool).
@@ -390,7 +390,7 @@ CLASS ltcl_tool IMPLEMENTATION.
   METHOD service_unprotected_entity.
     create_from_service( EXPORTING entity = `StatusHelp` IMPORTING has_failed = DATA(has_failed) text = DATA(text) ).
     cl_abap_unit_assert=>assert_true( has_failed ).
-    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*#MANDATORY: StatusHelp*` ).
+    cl_abap_unit_assert=>assert_char_cp( act = text exp = `*##MANDATORY: StatusHelp*` ).
   ENDMETHOD.
 ENDCLASS.
 
@@ -448,7 +448,7 @@ CLASS ltcl_service_tools IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = propose( `zc_aib_locktp` )-entity exp = `ObjectLock` ).
   ENDMETHOD.
   METHOD unprotected_view.
-    cl_abap_unit_assert=>assert_char_cp( act = propose( `StatusHelp` )-problem exp = `*#MANDATORY*` ).
+    cl_abap_unit_assert=>assert_char_cp( act = propose( `StatusHelp` )-problem exp = `*##MANDATORY*` ).
   ENDMETHOD.
   METHOD unknown_service.
     TRY.
