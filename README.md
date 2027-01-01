@@ -1,6 +1,6 @@
 # ABAP AI Bridge: Fiori
 
-Maintenance apps in Fiori and the HTTP entry point for the [ABAP AI Bridge](https://github.com/abap-ai-bridge/ai-bridge-base). This repository is the entry for S/4HANA from release 2023: it brings the tool base, the MCP server and the agent with it.
+Maintenance apps in Fiori and the HTTP entry point for the [ABAP AI Bridge](https://github.com/abap-ai-bridge/ai-bridge-base). For S/4HANA from release 2023 on.
 
 **Status:** in development, not for production. Everything here runs on ABAP Platform 2023. ABAP Cloud is checked with abaplint only, no cloud system was available. All repositories: [overview](https://github.com/abap-ai-bridge/ai-bridge-base#repositories).
 
@@ -20,9 +20,7 @@ All three need ABAP for Cloud Development on release 2023: RAP with drafts, the 
 
 ## Installation
 
-Use the [abapgit-installation-kit](https://github.com/brandeis-consulting/abapgit-installation-kit) with `https://github.com/abap-ai-bridge/ai-bridge-fiori` as entry repository and a root package with language version *ABAP for Cloud Development*, for example `ZAIB`. The kit has not run with this repository yet.
-
-If ABAP itself shall ask a language model, install [ai-bridge-onprem](https://github.com/abap-ai-bridge/ai-bridge-onprem) as well.
+Start with [ai-bridge-s4-install](https://github.com/abap-ai-bridge/ai-bridge-s4-install), or with [ai-bridge-cloud-install](https://github.com/abap-ai-bridge/ai-bridge-cloud-install) if your system allows only ABAP Cloud. They describe the whole installation with the [abapgit-installation-kit](https://github.com/brandeis-consulting/abapgit-installation-kit), including everything this repository needs.
 
 ## Move from the older repositories
 
