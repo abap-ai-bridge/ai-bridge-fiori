@@ -4,6 +4,7 @@
   <asx:values>
    <DEVC>
     <CTEXT>AI Bridge: Maintenance App (2023+)</CTEXT>
+    <PACKKIND>5</PACKKIND>
    </DEVC>
   </asx:values>
  </asx:abap>

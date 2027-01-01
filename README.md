@@ -30,10 +30,10 @@ Until January 2027 these three packages were part of ai-bridge-base, ai-bridge-a
 
 1. Create the package `ZAIB_FIORI` below `ZAIB` with language version *ABAP for Cloud Development*.
 2. Change the parent package (superpackage) of `ZAIB_BASE_ADMIN`, `ZAIB_AGENT_ADMIN` and `ZAIB_MCP_HTTP` to `ZAIB_FIORI`. No object changes its package.
-3. Connect `ZAIB_FIORI` with this repository in abapGit. It should show no differences except for the description of `ZAIB_FIORI`.
+3. Connect `ZAIB_FIORI` with this repository in abapGit. Small differences in formatting, language or package attributes are fine. It must not offer to delete or create objects of these packages.
 4. Pull ai-bridge-base, ai-bridge-agent and ai-bridge-mcp.
 
-This has not been tried in a system yet.
+The move was done on ABAP Platform 2023 in January 2027, nothing was deleted or activated anew. ADT cannot do it there: it reports success when you change the parent package or the language version of an existing package, but nothing changes. It worked with a small program that calls SAP's package interface. In SAP GUI the way should be SE21 or SE80: package properties, change mode, field *Superpackage*. That way has not been tried yet. Check the result in SE21 before you pull.
 
 ## App for tools and access points
 
