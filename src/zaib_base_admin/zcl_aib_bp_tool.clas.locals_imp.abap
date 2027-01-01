@@ -357,7 +357,9 @@ CLASS lhc_tool IMPLEMENTATION.
                                      field_name  = field-fieldname
                                      json_name   = field-jsonname
                                      role        = field-fieldrole
-                                     filter_kind = field-filterkind ) ) ).
+                                     filter_kind = field-filterkind
+                                     protection      = field-protection
+                                     protection_type = field-protectiontype ) ) ).
         CATCH zcx_aib_tool INTO DATA(error).
           APPEND VALUE #( %tky = tool-%tky ) TO failed-tool.
           APPEND VALUE #( %tky        = tool-%tky

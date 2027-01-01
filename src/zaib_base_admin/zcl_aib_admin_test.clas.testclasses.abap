@@ -550,13 +550,16 @@ CLASS ltcl_toolset DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FIN
       IMPORTING log_sap       TYPE zaib_toolset-log_sap
       RETURNING VALUE(result) TYPE abap_bool.
     METHODS saves_log_level FOR TESTING.
+    METHODS switch_protection_on
+      RETURNING VALUE(result) TYPE abap_bool.
+    METHODS protection_needs_all_fields FOR TESTING.
 ENDCLASS.
 CLASS ltcl_toolset IMPLEMENTATION.
   METHOD class_setup.
     cds_environment = cl_cds_test_environment=>create( i_for_entity = 'ZR_AIB_TOOLSETTP' ).
     cds_environment->enable_double_redirection( ).
     sql_environment = cl_osql_test_environment=>create( i_dependency_list = VALUE #(
-      ( 'ZAIB_TOOL' ) ( 'ZAIB_D_TOOLSET' ) ( 'ZAIB_ACC_TOOLSET' ) ) ).
+      ( 'ZAIB_TOOL' ) ( 'ZAIB_TOOL_FIELD' ) ( 'ZAIB_D_TOOLSET' ) ( 'ZAIB_ACC_TOOLSET' ) ) ).
   ENDMETHOD.
   METHOD class_teardown.
     sql_environment->destroy( ).
@@ -602,6 +605,28 @@ CLASS ltcl_toolset IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = saved-log_sap exp = 'S' ).
     cl_abap_unit_assert=>assert_equals( act = saved-log_edge exp = 'F' ).
     cl_abap_unit_assert=>assert_false( save_log_level( 'X' ) ).
+  ENDMETHOD.
+  METHOD switch_protection_on.
+    MODIFY ENTITIES OF zr_aib_toolsettp
+      ENTITY toolset UPDATE FIELDS ( isprotected )
+      WITH VALUE #( ( toolset = 'TEST' isprotected = abap_true ) ).
+    COMMIT ENTITIES RESPONSE OF zr_aib_toolsettp FAILED DATA(failed).
+    result = xsdbool( failed-toolset IS INITIAL ).
+  ENDMETHOD.
+  METHOD protection_needs_all_fields.
+    cl_abap_unit_assert=>assert_true( create( 'TEST' ) ).
+    SELECT SINGLE FROM zaib_toolset FIELDS is_protected WHERE toolset = 'TEST' INTO @DATA(is_protected).
+    cl_abap_unit_assert=>assert_equals( act = is_protected exp = abap_false ).
+    INSERT zaib_tool FROM @( VALUE #( tool_name = 'test_orders' toolset = 'TEST' status = 'R'
+                                      class_name = 'ZCL_AIB_TOOL_VIEW' source = 'ZR_AIB_TOOLTP' ) ).
+    INSERT zaib_tool_field FROM @( VALUE #( tool_name = 'test_orders' field_name = 'TOOLSET' json_name = 'toolset'
+                                            role = 'R' ) ).
+    cl_abap_unit_assert=>assert_false( switch_protection_on( ) ).
+    ROLLBACK ENTITIES.
+    UPDATE zaib_tool_field SET protection = 'P', protection_type = 'TOOLSET' WHERE tool_name = 'test_orders'.
+    cl_abap_unit_assert=>assert_true( switch_protection_on( ) ).
+    SELECT SINGLE FROM zaib_toolset FIELDS is_protected WHERE toolset = 'TEST' INTO @is_protected.
+    cl_abap_unit_assert=>assert_equals( act = is_protected exp = abap_true ).
   ENDMETHOD.
   METHOD used_toolset_is_not_deleted.
     INSERT zaib_toolset FROM @( VALUE #( toolset = 'TEST' status = 'D' description = 'Test' ) ).

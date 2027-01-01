@@ -50,6 +50,11 @@ annotate entity ZC_AIB_ToolsetTP with
          textArrangement: #TEXT_ONLY }
   LogEdge;
 
+  @EndUserText.label: 'Data Protection'
+  @EndUserText.quickInfo: 'The AI gets placeholders instead of real values. MCP clients do not see these tools'
+  @UI: { identification: [ { position: 47 } ] }
+  IsProtected;
+
   @EndUserText.label: 'Changed By'
   @UI: { identification: [ { position: 50 } ] }
   LastChangedBy;

@@ -48,9 +48,25 @@ annotate entity ZC_AIB_ToolFieldTP with
          identification: [ { position: 70 } ] }
   FieldText;
 
+  @EndUserText.label: 'Data Protection'
+  @EndUserText.quickInfo: 'What the AI sees of this field if the toolset has data protection'
+  @UI: { lineItem: [ { position: 80, importance: #HIGH } ],
+         identification: [ { position: 80 } ],
+         textArrangement: #TEXT_ONLY }
+  Protection;
+
+  @EndUserText.label: 'Placeholder Type'
+  @EndUserText.quickInfo: 'For example CUSTOMER. The same thing has the same type in all tools'
+  @UI: { lineItem: [ { position: 90, importance: #HIGH } ],
+         identification: [ { position: 90 } ] }
+  ProtectionType;
+
   @UI.hidden: true
   FieldRoleName;
 
   @UI.hidden: true
   FilterKindName;
+
+  @UI.hidden: true
+  ProtectionName;
 }
