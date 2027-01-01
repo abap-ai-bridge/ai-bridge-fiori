@@ -1,31 +1,9 @@
-"! Runs only in the system. The structures look like the responses of a business object with two entities.
+"! Runs only in the system. Names such as %MSG cannot be declared, so the tests use the response types of a
+"! business object of the maintenance app. Nothing of that object runs here.
 CLASS ltcl_response DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHORT FINAL.
   PRIVATE SECTION.
-    TYPES:
-      BEGIN OF ty_fail,
-        cause LIKE if_abap_behv=>cause-locked,
-      END OF ty_fail,
-      BEGIN OF ty_failed_row,
-        number TYPE c LENGTH 10,
-        %fail  TYPE ty_fail,
-      END OF ty_failed_row,
-      tt_failed TYPE STANDARD TABLE OF ty_failed_row WITH EMPTY KEY,
-      BEGIN OF ty_reported_row,
-        number TYPE c LENGTH 10,
-        %msg   TYPE REF TO if_abap_behv_message,
-      END OF ty_reported_row,
-      tt_reported TYPE STANDARD TABLE OF ty_reported_row WITH EMPTY KEY,
-      tt_message  TYPE STANDARD TABLE OF REF TO if_abap_behv_message WITH EMPTY KEY.
-    DATA:
-      BEGIN OF failed,
-        order TYPE tt_failed,
-        item  TYPE tt_failed,
-      END OF failed,
-      BEGIN OF reported,
-        order  TYPE tt_reported,
-        item   TYPE tt_reported,
-        %other TYPE tt_message,
-      END OF reported.
+    DATA failed TYPE RESPONSE FOR FAILED LATE zr_aib_accesstp.
+    DATA reported TYPE RESPONSE FOR REPORTED LATE zr_aib_accesstp.
     METHODS error
       IMPORTING text          TYPE string
       RETURNING VALUE(result) TYPE REF TO if_abap_behv_message.
@@ -46,32 +24,33 @@ CLASS ltcl_response IMPLEMENTATION.
                                         exp = exp ).
   ENDMETHOD.
   METHOD messages_of_all_entities.
-    failed-order = VALUE #( ( %fail-cause = if_abap_behv=>cause-locked ) ).
-    reported-order = VALUE #( ( number = '1' ) ( %msg = error( `Plant is missing` ) )
+    failed-access = VALUE #( ( %fail-cause = if_abap_behv=>cause-locked ) ).
+    reported-access = VALUE #( ( accessid = 'TEST' ) ( %msg = error( `Plant is missing` ) )
                               ( %msg = error( `Plant is missing` ) ) ).
-    reported-item = VALUE #( ( %msg = error( `Quantity must be positive.` ) ) ).
+    reported-assignedtool = VALUE #( ( %msg = error( `Quantity must be positive.` ) ) ).
     reported-%other = VALUE #( ( error( `Closed` ) ) ).
     assert( `Plant is missing. Quantity must be positive. Closed.` ).
   ENDMETHOD.
   METHOD error_before_information.
-    reported-order = VALUE #(
+    reported-access = VALUE #(
       ( %msg = NEW zcx_aib_message( text = `Saved` severity = if_abap_behv_message=>severity-information ) )
       ( %msg = error( `Plant is missing` ) ) ).
     assert( `Plant is missing.` ).
   ENDMETHOD.
   METHOD cause_without_message.
-    failed-item = VALUE #( ( %fail-cause = if_abap_behv=>cause-locked ) ).
+    failed-assignedtool = VALUE #( ( %fail-cause = if_abap_behv=>cause-locked ) ).
     assert( `The object is locked by somebody else, try again later.` ).
   ENDMETHOD.
   METHOD nothing_known.
-    failed-item = VALUE #( ( %fail-cause = if_abap_behv=>cause-unspecific ) ).
+    failed-assignedtool = VALUE #( ( %fail-cause = if_abap_behv=>cause-unspecific ) ).
     assert( `The business object refused the change without a reason.` ).
   ENDMETHOD.
   METHOD response_of_commit.
     DATA dynamic_reported TYPE abp_behv_response_tab.
     DATA dynamic_failed TYPE abp_behv_response_tab.
-    reported-order = VALUE #( ( %msg = error( `Plant is missing` ) ) ).
-    dynamic_reported = VALUE #( ( root_name = 'ORDER' entity_name = 'ORDER' entries = REF #( reported-order ) ) ).
+    reported-access = VALUE #( ( %msg = error( `Plant is missing` ) ) ).
+    dynamic_reported = VALUE #( ( root_name = 'ZR_AIB_ACCESSTP' entity_name = 'ZR_AIB_ACCESSTP'
+                                  entries = REF #( reported-access ) ) ).
     cl_abap_unit_assert=>assert_equals(
       act = zcl_aib_rap_response=>explain( failed = dynamic_failed reported = dynamic_reported )
       exp = `Plant is missing.` ).

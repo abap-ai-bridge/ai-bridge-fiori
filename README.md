@@ -96,13 +96,14 @@ ENDMETHOD.
 | What | How |
 | --- | --- |
 | Errors | `CHECK_RESPONSE` ends the tool if `FAILED` is not empty. The client gets the messages of the object, or the reason from `FAILED` if there are none |
+| Unknown key | A business object must report it in `FAILED`. If it ignores unknown keys, which happens easily with actions, the tool would report a success. Test it |
 | Save | Done by the call chain after `RUN`. Never use `COMMIT ENTITIES`. If a validation fails then, nothing is saved, and the client gets its messages instead of a success |
 | Number assigned while saving (late numbering) | Keep `%pid` of `MAPPED` in an attribute, redefine `AFTER_SAVE` and get the number with `CONVERT KEY` |
 | Authorizations | Checked by the object. Never use `IN LOCAL MODE` or `PRIVILEGED`, otherwise nobody checks them |
 | Activity in `DEFINE` | `ACTIVITY_CREATE` 01, `ACTIVITY_CHANGE` 23, `ACTIVITY_EXECUTE` 16 for an action, `ACTIVITY_DELETE` 06. The user needs the same one in `ZAIB_TOOL`, besides 03 |
 | Access point | needs *Offers Writing Tools* |
 
-A complete example with reading, creating, changing and releasing purchase orders is in [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo/blob/main/docs/purchase-orders.md). This package has not run in a system yet.
+A complete example with reading, creating, changing and releasing purchase orders is in [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo/blob/main/docs/purchase-orders.md). It has run on ABAP Platform 2023, through the service class and without a real HTTP call.
 
 ## HTTP entry point
 
