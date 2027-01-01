@@ -69,7 +69,7 @@ CLASS zcl_aib_service_tools IMPLEMENTATION.
     DATA(definition) = reader->service_definition( to_upper( condense( service ) ) ).
     IF service IS INITIAL OR definition->exists( ) = abap_false.
       RAISE EXCEPTION NEW zcx_aib_tool( message = |Service definition { service } not found. |
-        && `Without ai-bridge-onprem only objects of software components for ABAP Cloud are visible.` ).
+        && `Without ai-bridge-fiori-onprem only objects of software components for ABAP Cloud are visible.` ).
     ENDIF.
     DATA(wanted) = to_upper( condense( entity ) ).
     LOOP AT definition->exposures->all->get( ) INTO DATA(exposure).

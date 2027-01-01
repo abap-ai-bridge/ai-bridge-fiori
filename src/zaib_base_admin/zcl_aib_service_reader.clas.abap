@@ -1,9 +1,9 @@
 "! Access to service definitions and views for the wizard, with the XCO library that is released for ABAP Cloud.
 "! It does not see all objects: in our test neither those of the software component HOME nor those of SAP.
-"! ZCL_AIB_SERVICE_READER_OP in ai-bridge-onprem replaces the calls with those of Standard ABAP, which see all.
+"! ZCL_AIB_SERVICE_READER_OP in ai-bridge-fiori-onprem replaces the calls with those of Standard ABAP, which see all.
 CLASS zcl_aib_service_reader DEFINITION PUBLIC CREATE PUBLIC.
   PUBLIC SECTION.
-    "! The reader of ai-bridge-onprem if it is installed, otherwise this one
+    "! The reader of ai-bridge-fiori-onprem if it is installed, otherwise this one
     CLASS-METHODS get
       RETURNING VALUE(result) TYPE REF TO zcl_aib_service_reader.
     METHODS service_definition

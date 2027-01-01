@@ -340,7 +340,7 @@ CLASS ltcl_tool IMPLEMENTATION.
   ENDMETHOD.
   METHOD create_from_service.
     CLEAR text.
-    " Without ai-bridge-onprem the service is invisible if it lies in the software component HOME
+    " Without ai-bridge-fiori-onprem the service is invisible if it lies in the software component HOME
     IF zcl_aib_service_reader=>get( )->service_definition( 'ZUI_AIB_ADMIN' )->exists( ) = abap_false.
       cl_abap_unit_assert=>skip( `The XCO library for ABAP Cloud does not see ZUI_AIB_ADMIN` ).
     ENDIF.
@@ -416,7 +416,7 @@ CLASS ltcl_service_tools DEFINITION FOR TESTING RISK LEVEL HARMLESS DURATION SHO
 ENDCLASS.
 CLASS ltcl_service_tools IMPLEMENTATION.
   METHOD propose.
-    " Without ai-bridge-onprem the service is invisible if it lies in the software component HOME
+    " Without ai-bridge-fiori-onprem the service is invisible if it lies in the software component HOME
     IF zcl_aib_service_reader=>get( )->service_definition( 'ZUI_AIB_ADMIN' )->exists( ) = abap_false.
       cl_abap_unit_assert=>skip( `The XCO library for ABAP Cloud does not see ZUI_AIB_ADMIN` ).
     ENDIF.
