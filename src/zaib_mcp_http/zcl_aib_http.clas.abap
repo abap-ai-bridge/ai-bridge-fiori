@@ -25,7 +25,7 @@ CLASS zcl_aib_http IMPLEMENTATION.
                                              factory    = NEW zcl_aib_factory( )
                                              limiter    = NEW zcl_aib_limiter( )
                                              audit      = NEW zcl_aib_audit( )
-                                             tx         = NEW zcl_aib_tx( ) ).
+                                             tx         = NEW zcl_aib_rap_tx( ) ).
         DATA(adapter) = NEW zcl_aib_mcp_adapter( invoker   = invoker
                                                  access_id = access_id( request ) ).
         DATA(mcp_response) = NEW zcl_aib_mcp_protocol( adapter )->handle( mcp_request ).

@@ -10,6 +10,8 @@ const allowed = {
   zaib_base_admin: /^(?!z.._aib_(mcp|agent|llm|http))/,
   // Uses nothing of ai-bridge-onprem, so it stays in ABAP Cloud
   zaib_agent_admin: /^z(if_aib_(catalog|agent_store|llm_factory|llm_transport|transport)|cl_aib_(agent_store|transport)|cx_aib_(llm|message|tool))$/,
+  // For every entry point and every tool on RAP objects, so it knows none of them
+  zaib_rap_tools: /^(?!z.._aib_(mcp|admin|bp_|transport|agent|llm|http))/,
   // The entry point needs neither the apps nor the agent
   zaib_mcp_http: /^(?!z.._aib_(admin|bp_|transport|agent|llm))/,
 };
