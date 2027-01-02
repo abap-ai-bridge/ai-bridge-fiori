@@ -22,6 +22,13 @@ where
   Language = $session.system_language
 union all select from I_Language
 {
+  key cast( 'A' as abap.char( 1 ) ) as Confirmation,
+      cast( case Language when 'D' then 'Immer, Freigabe auf einer SAP-Seite' else 'Always, approval on a page in SAP' end as abap.char( 40 ) ) as ConfirmationName
+}
+where
+  Language = $session.system_language
+union all select from I_Language
+{
   key cast( 'N' as abap.char( 1 ) ) as Confirmation,
       cast( case Language when 'D' then 'Nie' else 'Never' end as abap.char( 40 ) ) as ConfirmationName
 }

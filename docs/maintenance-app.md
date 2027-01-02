@@ -1,4 +1,4 @@
-# Maintenance app: toolsets, tools, access points and locks
+# Maintenance app: toolsets, tools, skills, access points and locks
 
 This guide is for everybody who decides which data of the ABAP system an AI may use. Model connections and limits of processes have their own app, see [its guide](model-app.md).
 
@@ -8,12 +8,13 @@ This guide uses the English labels. With a German logon the labels are in German
 
 The examples and screenshots show the order demo of [ai-bridge-demo](https://github.com/abap-ai-bridge/ai-bridge-demo), which is not part of the product.
 
-## The four areas
+## The five areas
 
 | Area | What you decide there | Example |
 | --- | --- | --- |
 | Toolset | a group of tools that belong together, also the unit for authorizations | `DEMO` |
 | Tool | one function for the AI, usually a search on a CDS view | `demo_order_search` |
+| Skill | an instruction for the AI on how to do one kind of work with the tools of a toolset | `check-late-orders` |
 | Access Point | who gets which tools: a *server* for AI clients that call in, or a *process* in which ABAP calls a model | `DEMO`, `DEMO_AGENT` |
 | Object Lock | emergency stop for an access point, a toolset or a tool | |
 
@@ -22,7 +23,7 @@ An AI client can use a tool only if tool, toolset and access point are all relea
 ## Open the app
 
 1. In ADT open the service binding `ZUI_AIB_ADMIN_O4`. After a new installation choose *Publish* first.
-2. Select the entity `Toolset`, `Tool`, `AccessPoint` or `ObjectLock` and choose *Preview*. Each entity opens in its own browser page.
+2. Select the entity `Toolset`, `Tool`, `Skill`, `AccessPoint` or `ObjectLock` and choose *Preview*. Each entity opens in its own browser page.
 3. Sign in and choose *Go* to load the list.
 
 ![List of toolsets with the buttons for status, Create and Delete](images/toolset-list.png)
@@ -33,7 +34,7 @@ If the list stays empty, you probably lack the [authorization](#authorizations):
 
 ## Status
 
-Every toolset, tool and access point has a status. It only changes through the buttons, never by editing a field.
+Every toolset, tool, skill and access point has a status. It only changes through the buttons, never by editing a field.
 
 | Status | Works for callers | Button that leads there |
 | --- | --- | --- |
@@ -113,9 +114,50 @@ A tool with its own code has no fields. See [Tools with their own code](https://
 | --- | --- |
 | If the client can ask | otherwise the tool runs without a question |
 | Always, otherwise do not run | recommended for deleting and for releases. Clients that cannot ask cannot use the tool |
+| Always, approval on a page in SAP | the person gets a link and agrees in SAP. Works with every client, but the person must be able to open the SAP system in the browser |
 | Never | nobody is asked |
 
 See [Confirmation before a change](https://github.com/abap-ai-bridge/ai-bridge-base#confirmation-before-a-change).
+
+### Show the result
+
+*Show the Result* decides what the person in front of the AI client sees of the result:
+
+| Value | Meaning |
+| --- | --- |
+| Only in the answer of the AI | the AI reads the result and writes about it |
+| Also as a table in the chat | AI clients that can show pages, such as Claude Desktop, show the result as a table to sort and search. Others ignore the setting |
+
+A table appears for every call. Choose it for tools whose result the person wants to see, not for tools that the AI only needs in between. See [Results as a table in the chat](https://github.com/abap-ai-bridge/ai-bridge-base#results-as-a-table-in-the-chat).
+
+### How the call runs
+
+*How the Call Runs* helps with tools that take long:
+
+| Value | Meaning |
+| --- | --- |
+| Directly, the client waits | the normal case |
+| In the background if the client can | the AI client gets a number at once and fetches the result later. Clients that cannot do that wait as before |
+
+See [Long calls in the background](https://github.com/abap-ai-bridge/ai-bridge-base#long-calls-in-the-background).
+
+## Create a skill
+
+A skill tells the AI how to do one kind of work with the tools of a toolset: which tools it uses in which order, and what it must watch out for.
+
+1. Open `Skill` and choose *Create*.
+2. Fill in the fields:
+
+   | Field | Meaning |
+   | --- | --- |
+   | Skill | name with a to z, 0 to 9 and single hyphens, for example `check-late-orders`. Cannot be changed later |
+   | Toolset | only users who can use at least one of its tools get the skill |
+   | Description for the AI | the AI chooses the skill by this text, so say when to use it |
+   | Text of the Skill | the instruction in Markdown. Without a header of its own, it is made from name and description |
+
+3. Save and choose *Release*.
+
+Everybody who may use the toolset can read the text. A skill gives no rights: every call it leads to is checked like any other. See [Skills](https://github.com/abap-ai-bridge/ai-bridge-base#skills).
 
 ## Create a tool on a custom entity
 
@@ -290,7 +332,7 @@ Do it in this order:
 
 ## Transport requests
 
-Toolsets, tools with their fields, and access points with their assignments are customizing. Change and release them in the development system and transport them. What happens when you save depends on the client setting in transaction SCC4:
+Toolsets, skills, tools with their fields, and access points with their assignments are customizing. Change and release them in the development system and transport them. What happens when you save depends on the client setting in transaction SCC4:
 
 | Changes in the client | What the app does |
 | --- | --- |
@@ -325,7 +367,7 @@ Lock the smallest thing that solves the problem. Locking a toolset stops its too
 
 | Task | Authorization object | Activity | Checked for |
 | --- | --- | --- | --- |
-| show and maintain toolsets and tools | `ZAIB_TOOL` | 02 | toolset |
+| show and maintain toolsets, tools and skills | `ZAIB_TOOL` | 02 | toolset |
 | show and maintain access points | `ZAIB_ACC` | 02 | access point |
 | add a toolset or tool to an access point, switch a tool on | `ZAIB_ACC` and `ZAIB_TOOL` | 02 | access point, and toolset |
 | show locks | `ZAIB_LOCK` | 03 | kind and name |
@@ -348,7 +390,7 @@ Lock the smallest thing that solves the problem. Locking a toolset stops its too
 | Buttons without a text, or old labels, after an update of the app | The browser still has the old description of the app in its cache. Clear the cache or open the app in a private window |
 | The list of locks still asks you to set filters after *Go* | There are no locks that you may see |
 | Saving fails after you deleted a field of a tool | The app still has the old version of the tool. Choose *Refresh* in the message and save again, the deletion is kept |
-| *Delete* is not available | The status is not Draft. Or a toolset still has tools or is assigned to an access point, or a tool is assigned to a process |
+| *Delete* is not available | The status is not Draft. Or a toolset still has tools or skills or is assigned to an access point, or a tool is assigned to a process |
 | `No mandatory filter configured.` | Give at least one field the role *Mandatory filter* |
 | `... needs an access control and authorizationCheck #MANDATORY.` | Change the CDS view, then release the tool again |
 | `Data protection is not possible yet, tool ...` | The text names tool and field. Maintain the field or set the tool back to Draft, see [Data protection](#data-protection) |

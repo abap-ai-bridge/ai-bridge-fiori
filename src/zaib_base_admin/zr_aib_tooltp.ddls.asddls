@@ -8,6 +8,8 @@ define root view entity ZR_AIB_ToolTP
   association [0..1] to ZI_AIB_StatusVH    as _Status  on $projection.Status = _Status.Status
   association [0..1] to ZI_AIB_ToolKind    as _Kind    on $projection.ClassName = _Kind.ClassName
   association [0..1] to ZI_AIB_ConfirmationVH as _Confirmation on $projection.Confirmation = _Confirmation.Confirmation
+  association [0..1] to ZI_AIB_ResultViewVH as _ResultView on $projection.ResultView = _ResultView.ResultView
+  association [0..1] to ZI_AIB_RunModeVH as _RunMode on $projection.RunMode = _RunMode.RunMode
 {
   key tool_name             as ToolName,
       toolset               as Toolset,
@@ -16,6 +18,8 @@ define root view entity ZR_AIB_ToolTP
       status                as Status,
       max_rows              as MaxRows,
       confirmation          as Confirmation,
+      result_view           as ResultView,
+      run_mode              as RunMode,
       description           as Description,
       @Semantics.user.lastChangedBy: true
       last_changed_by       as LastChangedBy,
@@ -33,5 +37,7 @@ define root view entity ZR_AIB_ToolTP
       _Toolset,
       _Status,
       _Kind,
-      _Confirmation
+      _Confirmation,
+      _ResultView,
+      _RunMode
 }

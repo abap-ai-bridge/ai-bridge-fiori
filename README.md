@@ -6,7 +6,7 @@ Maintenance apps in Fiori and the HTTP entry point for the [ABAP AI Bridge](http
 
 | Package | Content |
 | --- | --- |
-| `ZAIB_BASE_ADMIN` | app for toolsets, tools, access points and locks |
+| `ZAIB_BASE_ADMIN` | app for toolsets, tools, skills, access points and locks |
 | `ZAIB_AGENT_ADMIN` | app for connections, models and process settings |
 | `ZAIB_RAP_TOOLS` | superclass for [writing tools on RAP business objects](#writing-tools-on-rap-business-objects), and the save with their error messages |
 | `ZAIB_QUERY_TOOLS` | handler `ZCL_AIB_TOOL_QUERY` for [reading tools on custom entities](docs/maintenance-app.md#create-a-tool-on-a-custom-entity) |
@@ -44,7 +44,7 @@ The app creates and changes toolsets, view tools with their fields, and access p
 The labels are in English and German, the language of the logon decides. For all other languages the app is in English. Messages of the checks are in English only.
 
 1. Open the service binding `ZUI_AIB_ADMIN_O4` in ADT. After an installation with abapGit choose *Publish* first.
-2. Select `Toolset`, `Tool`, `AccessPoint` or `ObjectLock` and choose *Preview*.
+2. Select `Toolset`, `Tool`, `Skill`, `AccessPoint` or `ObjectLock` and choose *Preview*.
 3. Create a toolset and release it.
 4. Create a tool with toolset, CDS view and description, then *Add Fields of the View*. Give at least one field the role *Mandatory filter*, save and release.
    Or choose *Create from Service* in the list of tools: it creates a draft tool for each view of a service definition, see [the guide](docs/maintenance-app.md#create-tools-from-a-service-definition).
@@ -54,7 +54,7 @@ A new entry starts as a draft that no client sees. *Release* checks view, access
 
 | Who may change what | Authorization with activity 02 |
 | --- | --- |
-| toolsets and their tools | `ZAIB_TOOL` for the toolset |
+| toolsets, their tools and skills | `ZAIB_TOOL` for the toolset |
 | access points, including *Offers Writing Tools* | `ZAIB_ACC` for the access point |
 | add a toolset or tool to an access point, switch a tool on | `ZAIB_ACC` for the access point and `ZAIB_TOOL` for the toolset |
 

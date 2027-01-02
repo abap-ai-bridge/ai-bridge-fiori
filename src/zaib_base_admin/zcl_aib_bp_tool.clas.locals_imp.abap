@@ -350,6 +350,8 @@ CLASS lhc_tool IMPLEMENTATION.
                                    max_rows    = tool-maxrows
                                    description = tool-description
                                    confirmation = tool-confirmation
+                                   result_view  = tool-resultview
+                                   run_mode     = tool-runmode
                                    query_class  = tool-queryclass
                                    query_source = tool-querysource )
                  fields = VALUE #( FOR field IN fields

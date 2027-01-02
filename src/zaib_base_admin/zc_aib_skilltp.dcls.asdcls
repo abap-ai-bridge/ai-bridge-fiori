@@ -1,0 +1,6 @@
+@EndUserText.label: 'AI Bridge: Maintain Skill'
+@MappingRole: true
+define role ZC_AIB_SKILLTP {
+  grant select on ZC_AIB_SkillTP
+    where inheriting conditions from entity ZR_AIB_SkillTP;
+}

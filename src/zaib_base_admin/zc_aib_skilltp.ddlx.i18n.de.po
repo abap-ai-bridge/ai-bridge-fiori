@@ -1,0 +1,54 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Back to Draft"
+msgstr "Zurück zu Entwurf"
+
+msgid "Changed By"
+msgstr "Geändert von"
+
+msgid "Changed On"
+msgstr "Geändert am"
+
+msgid "Deprecate"
+msgstr "Als veraltet kennzeichnen"
+
+msgid "Description for the AI"
+msgstr "Beschreibung für die KI"
+
+msgid "Only a to z, 0 to 9 and single hyphens, for example check-late-orders"
+msgstr "Nur a bis z, 0 bis 9 und einzelne Bindestriche, zum Beispiel check-late-orders"
+
+msgid "Release"
+msgstr "Freigeben"
+
+msgid "Skill"
+msgstr "Skill"
+
+msgid "Skills"
+msgstr "Skills"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Text of the Skill"
+msgstr "Text des Skills"
+
+msgid "The AI chooses the skill by this text"
+msgstr "Nach diesem Text wählt die KI den Skill aus"
+
+msgid "Toolset"
+msgstr "Toolset"
+
+msgid "What the AI has to do, step by step, in Markdown. Everybody who may use the toolset can read it"
+msgstr "Was die KI Schritt für Schritt tut, in Markdown. Jeder, der das Toolset nutzen darf, kann es lesen"
+
+msgid "Who may use none of its tools does not get the skill"
+msgstr "Wer keines seiner Tools nutzen darf, bekommt den Skill nicht"
+
+msgid "Withdraw"
+msgstr "Zurückziehen"

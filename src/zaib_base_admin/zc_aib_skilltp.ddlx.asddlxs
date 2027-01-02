@@ -1,0 +1,66 @@
+@Metadata.layer: #CORE
+@UI: { headerInfo: { typeName: 'Skill',
+                     typeNamePlural: 'Skills',
+                     title: { type: #STANDARD, value: 'SkillName' },
+                     description: { type: #STANDARD, value: 'Description' } },
+       presentationVariant: [ { sortOrder: [ { by: 'SkillName', direction: #ASC } ], visualizations: [ { type: #AS_LINEITEM } ] } ] }
+annotate entity ZC_AIB_SkillTP with
+{
+  @UI.facet: [ { id: 'General', purpose: #STANDARD, type: #IDENTIFICATION_REFERENCE, label: 'Skill', position: 10 } ]
+  @EndUserText.label: 'Skill'
+  @EndUserText.quickInfo: 'Only a to z, 0 to 9 and single hyphens, for example check-late-orders'
+  @UI: { lineItem: [ { position: 10, importance: #HIGH },
+                   { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                   { type: #FOR_ACTION, dataAction: 'deprecate', label: 'Deprecate' },
+                   { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
+                   { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
+         identification: [ { position: 10 },
+                         { type: #FOR_ACTION, dataAction: 'release', label: 'Release' },
+                         { type: #FOR_ACTION, dataAction: 'deprecate', label: 'Deprecate' },
+                         { type: #FOR_ACTION, dataAction: 'withdraw', label: 'Withdraw' },
+                         { type: #FOR_ACTION, dataAction: 'backToDraft', label: 'Back to Draft' } ],
+         selectionField: [ { position: 10 } ] }
+  SkillName;
+
+  @EndUserText.label: 'Toolset'
+  @EndUserText.quickInfo: 'Who may use none of its tools does not get the skill'
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ],
+         selectionField: [ { position: 20 } ] }
+  Toolset;
+
+  @EndUserText.label: 'Description for the AI'
+  @EndUserText.quickInfo: 'The AI chooses the skill by this text'
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ],
+         multiLineText: true }
+  Description;
+
+  @EndUserText.label: 'Text of the Skill'
+  @EndUserText.quickInfo: 'What the AI has to do, step by step, in Markdown. Everybody who may use the toolset can read it'
+  @UI: { identification: [ { position: 40 } ],
+         multiLineText: true }
+  SkillText;
+
+  @EndUserText.label: 'Status'
+  @UI: { lineItem: [ { position: 40, importance: #HIGH } ],
+         identification: [ { position: 50 } ],
+         selectionField: [ { position: 30 } ],
+         textArrangement: #TEXT_ONLY }
+  Status;
+
+  @EndUserText.label: 'Changed By'
+  @UI: { identification: [ { position: 60 } ] }
+  LastChangedBy;
+
+  @EndUserText.label: 'Changed On'
+  @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
+         identification: [ { position: 70 } ] }
+  LastChangedAt;
+
+  @UI.hidden: true
+  StatusName;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

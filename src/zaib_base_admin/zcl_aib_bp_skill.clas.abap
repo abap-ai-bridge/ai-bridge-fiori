@@ -1,0 +1,5 @@
+"! Behavior of ZR_AIB_SkillTP
+CLASS zcl_aib_bp_skill DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF zr_aib_skilltp.
+ENDCLASS.
+CLASS zcl_aib_bp_skill IMPLEMENTATION.
+ENDCLASS.
